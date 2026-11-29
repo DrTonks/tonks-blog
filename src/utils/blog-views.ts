@@ -1,7 +1,7 @@
 import { getBlogClientId } from "./visitor-id";
 
 const API_BASE = (import.meta.env.PUBLIC_SLEEPY_API_BASE || "/api").replace(/\/$/, "");
-const REQUIRED_VISIBLE_MS = 5_000;
+const REQUIRED_VISIBLE_MS = 1_000;
 
 type ViewTracker = {
 	cancel: () => void;
