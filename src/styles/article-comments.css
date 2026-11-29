@@ -98,6 +98,48 @@
 .ac-paragraph-button svg{width:17px;height:17px;display:inline-block}
 [data-comment-block]:hover>.ac-paragraph-button,[data-comment-block]:focus-within>.ac-paragraph-button,.ac-paragraph-button[data-count]:not([data-count='0']),[data-comment-block].ac-touched>.ac-paragraph-button{opacity:1}
 .custom-md .ac-paragraph-button:hover{background:var(--signal-soft);color:var(--primary)}
+
+/* A turn's paragraphs share the avatar gutter. Embedded widgets keep their own layout. */
+.custom-md .chat-bubble > p > .ac-paragraph-button {
+  --chat-comment-offset: calc(var(--chat-bubble-inset) + 1px + var(--chat-gap));
+  position: absolute;
+  inset-inline-end: calc(100% + var(--chat-comment-offset));
+  inset-block-end: -.25em;
+  inline-size: var(--chat-avatar-size);
+  min-block-size: max(26px, 1.5em);
+  margin: 0;
+  padding: 0;
+  justify-content: center;
+  gap: 1px;
+  font-size: inherit;
+}
+.article-chat--right > .chat-message > .chat-bubble > p > .ac-paragraph-button {
+  inset-inline-end: auto;
+  inset-inline-start: calc(100% + var(--chat-comment-offset));
+}
+.chat-bubble > p > .ac-paragraph-button svg { width: 15px; flex: none; }
+.chat-bubble > p > .ac-paragraph-button span { font-size: 11px; overflow: hidden; text-overflow: ellipsis; }
+.chat-bubble > p > .ac-paragraph-button span:empty { display: none; }
+
+/* Connect the hover target to the paragraph across the bubble's padding. */
+@media (hover: hover) {
+  .chat-bubble > p > .ac-paragraph-button::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 100%;
+    inline-size: calc(var(--chat-comment-offset) + 1px);
+  }
+  .article-chat--right > .chat-message > .chat-bubble > p > .ac-paragraph-button::before {
+    inset-inline-start: auto;
+    inset-inline-end: 100%;
+  }
+  .article-chat:hover > .chat-message > .chat-bubble > p:only-child > .ac-paragraph-button { opacity: 1; }
+}
+@media (hover: none) {
+  .custom-md .chat-bubble > p > .ac-paragraph-button { min-block-size: 32px; inset-block-end: -.4em; }
+  .chat-bubble > p:not(.ac-touched, :focus-within) > .ac-paragraph-button[data-count='0'] { pointer-events: none; }
+}
 [data-comment-block].ac-highlight::after{content:"";position:absolute;inset:-.15em -.35em;pointer-events:none;border-radius:.2em;background:var(--signal-soft);border-inline-start:2px solid var(--primary);animation:ac-highlight 1.8s ease-out both}
 @keyframes ac-highlight{0%{opacity:0}12%,65%{opacity:1}100%{opacity:0}}
 @media(prefers-reduced-motion:reduce){[data-comment-block].ac-highlight::after{animation:none}}

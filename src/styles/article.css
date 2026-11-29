@@ -147,9 +147,12 @@ div.article-spoiler > .spoiler-content { display: block; }
 
 .custom-md .article-chat {
   --chat-tint: currentColor;
+  --chat-avatar-size: 2.25em;
+  --chat-gap: .65em;
+  --chat-bubble-inset: .9em;
   display: flex;
   align-items: flex-start;
-  gap: .65em;
+  gap: var(--chat-gap);
   width: fit-content;
   max-width: 88%;
   margin-block: 1.1em;
@@ -164,7 +167,7 @@ div.article-spoiler > .spoiler-content { display: block; }
   display: grid;
   place-items: center;
   flex: none;
-  width: 2.25em;
+  width: var(--chat-avatar-size);
   aspect-ratio: 1;
   overflow: hidden;
   border-radius: 32%;
@@ -196,7 +199,7 @@ div.article-spoiler > .spoiler-content { display: block; }
   text-align: end;
 }
 .custom-md .chat-bubble {
-  padding: .55em .9em;
+  padding: .55em var(--chat-bubble-inset);
   border: 1px solid color-mix(in srgb, var(--chat-tint) 16%, var(--card-bg));
   border-radius: .2em .85em .85em .85em;
   background: color-mix(in srgb, var(--chat-tint) 8%, var(--card-bg));
@@ -210,8 +213,7 @@ div.article-spoiler > .spoiler-content { display: block; }
 #post-container .custom-md .chat-bubble > :first-child { margin-block-start: 0; }
 #post-container .custom-md .chat-bubble > :last-child { margin-block-end: 0; }
 @media (max-width: 600px) {
-  .custom-md .article-chat { max-width: 96%; gap: .45em; }
-  .custom-md .chat-avatar { width: 1.95em; }
+  .custom-md .article-chat { max-width: 96%; --chat-gap: .45em; --chat-avatar-size: 1.95em; }
 }
 .custom-md .article-signature { margin-block: 2em; text-align: right; font-size: .9em; color: var(--text-secondary); }
 .custom-md .article-signature::before { content: ''; display: block; width: 3rem; height: 2px; margin: 0 0 1em auto; background: var(--primary); }
