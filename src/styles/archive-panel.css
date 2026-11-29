@@ -390,7 +390,7 @@ html.dark .archive-entry:is(:hover, :focus-visible) .entry-node i {
   display: inline-flex;
   min-width: 0;
   font-size: 0.8rem;
-  opacity: 0.76;
+  opacity: 0.72;
 }
 
 /* Let the row own the foreground transition, including while its highlight retracts. */
@@ -410,7 +410,9 @@ html.dark .archive-entry:is(:hover, :focus-visible) .entry-node i {
   gap: 0.35em;
   min-width: 0;
   font-size: 0.78rem;
-  color: rgb(0 0 0 / 64%);
+  font-weight: 600;
+  letter-spacing: 0.045em;
+  color: rgb(0 0 0 / 82%);
 }
 
 .entry-category svg {
@@ -429,7 +431,7 @@ html.dark .archive-entry:is(:hover, :focus-visible) .entry-node i {
 }
 
 html.dark .entry-category {
-  color: rgb(255 255 255 / 72%);
+  color: rgb(255 255 255 / 86%);
 }
 
 html.dark .entry-category svg {
