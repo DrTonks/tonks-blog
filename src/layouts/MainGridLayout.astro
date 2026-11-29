@@ -22,6 +22,7 @@ import {
 	MAIN_PANEL_OVERLAPS_BANNER_HEIGHT,
 } from "../constants/constants";
 import { widgetManager } from "../utils/widget-manager";
+import type { ArticleSummary } from "../utils/ai-summary";
 import Layout from "./Layout.astro";
 
 interface Props {
@@ -32,7 +33,7 @@ interface Props {
 	setOGTypeArticle?: boolean;
 	postSlug?: string;
 	headings?: MarkdownHeading[];
-	aiSummary?: { slug: string; summary: string; model?: string };
+	aiSummary?: ArticleSummary;
 }
 
 // 类型守卫函数
@@ -408,7 +409,7 @@ const transparentClass = shouldEnableTransparency
             {(mobileShowSidebar || tabletShowSidebar || desktopShowSidebar) && <SideBar class={`${sidebarClass} ${transparentClass}`} headings={headings} aiSummary={aiSummary}></SideBar>}
 
             <main id="swup-container" class={mainContentClass}>
-				{aiSummary && <div id="ai-summary-data" hidden data-slug={aiSummary.slug} data-summary={aiSummary.summary} data-model={aiSummary.model}></div>}
+				{aiSummary && <div id="ai-summary-data" hidden data-slug={aiSummary.slug} data-summary={aiSummary.summary} data-model={aiSummary.model} data-requested-model={aiSummary.requestedModel}></div>}
                 <div id="content-wrapper" class="onload-animation">
                     <!-- the overflow-hidden here prevent long text break the layout-->
                     <!-- make id different from windows.swup global property -->

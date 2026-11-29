@@ -1,3 +1,5 @@
+import { getSummaryLabel } from "../utils/ai-summary";
+
 let initialized = false;
 let typingFrame = 0;
 
@@ -75,7 +77,7 @@ function startTyping() {
 		sidebar.classList.toggle("sidebar-article-mode", isArticle);
 		const card = panel.querySelector(".ai-summary-card");
 		card?.classList.remove("is-typing");
-		const label = model ? "AI摘要" : "文章简介";
+		const label = getSummaryLabel(model, payload?.dataset.requestedModel);
 		const title = panel.querySelector("#ai-summary-title");
 		if (title) title.textContent = label;
 		const source = panel.querySelector("[data-ai-summary-source]");

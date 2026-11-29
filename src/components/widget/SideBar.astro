@@ -5,6 +5,7 @@ import { siteConfig } from "../../config";
 import I18nKey from "../../i18n/i18nKey";
 import { i18n } from "../../i18n/translation";
 import { widgetManager } from "../../utils/widget-manager";
+import type { ArticleSummary } from "../../utils/ai-summary";
 import Announcement from "./Announcement.astro";
 import AISummary from "./AISummary.astro";
 import SidebarPrimaryWidget from "./SidebarPrimaryWidget.astro";
@@ -17,7 +18,7 @@ import WidgetLayout from "./WidgetLayout.astro";
 interface Props {
 	class?: string;
 	headings?: MarkdownHeading[];
-	aiSummary?: { slug: string; summary: string; model?: string };
+	aiSummary?: ArticleSummary;
 }
 
 const { class: className, headings, aiSummary } = Astro.props;
@@ -74,7 +75,7 @@ function renderComponent(component: any, index: number, _components: any[]) {
 					return <>
 						<SidebarPrimaryWidget mode={aiSummary ? "summary" : "profile"}>
 							<Profile slot="profile" {...props} />
-							<AISummary slot="summary" summary={aiSummary?.summary} model={aiSummary?.model} />
+							<AISummary slot="summary" summary={aiSummary?.summary} model={aiSummary?.model} requestedModel={aiSummary?.requestedModel} />
 						</SidebarPrimaryWidget>
 						{siteConfig.toc.enable && <div class="sidebar-inline-toc hidden md:block" hidden={!showSidebarToc} data-sidebar-motion-item>
 							<WidgetLayout id="sidebar-toc-card" name={i18n(I18nKey.tableOfContents)} titleClass="font-hanalei">

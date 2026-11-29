@@ -3,13 +3,17 @@
 export interface AuthoredSummary {
   summary: string;
   model?: string;
+  requestedModel?: string;
   generatedAt?: string;
 }
 
-export interface ArticleSummary {
+export interface ArticleSummary extends Pick<AuthoredSummary, 'summary' | 'model' | 'requestedModel'> {
   slug: string;
-  summary: string;
-  model?: string;
+}
+
+export function getSummaryLabel(model?: string, requestedModel?: string) {
+  if (requestedModel === 'tonks') return 'AI摘要(?)';
+  return model ? 'AI摘要' : '文章简介';
 }
 
 export function findAuthoredSummary(summaries: Record<string, string | AuthoredSummary>, slug: string, id?: string): AuthoredSummary | undefined {

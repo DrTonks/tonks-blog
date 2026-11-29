@@ -1,13 +1,15 @@
 ---
 import { Icon } from "astro-icon/components";
+import { getSummaryLabel } from "../../utils/ai-summary";
 
 interface Props {
 	summary?: string;
 	model?: string;
+	requestedModel?: string;
 }
 
-const { summary = "", model } = Astro.props;
-const label = model ? "AI摘要" : "文章简介";
+const { summary = "", model, requestedModel } = Astro.props;
+const label = getSummaryLabel(model, requestedModel);
 ---
 
 <section class="ai-summary-card card-base" aria-labelledby="ai-summary-title">

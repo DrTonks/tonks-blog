@@ -42,6 +42,7 @@ const aiSummary = entry.data.encrypted ? undefined : {
 	slug: entry.slug,
 	summary: authoredSummary?.summary || entry.data.description?.trim() || entry.data.title.trim(),
 	model: authoredSummary?.model,
+	requestedModel: authoredSummary?.requestedModel,
 };
 const { Content, headings } = await entry.render();
 const showCoverInContent = Boolean(
