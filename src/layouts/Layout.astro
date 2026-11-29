@@ -1886,7 +1886,7 @@ function imageViewerOptions(): Partial<FancyboxOptions> {
 function initFancybox() {
   Fancybox.close();
 
-  Fancybox.bind(".custom-md img:not(.article-post-card img):not(.article-spoiler:not(.is-revealed) img):not([data-footnotes] img), #post-cover img, .moment-images img", {
+  Fancybox.bind(".custom-md img:not(.article-post-card img, .chat-avatar img):not(.article-spoiler:not(.is-revealed) img):not([data-footnotes] img), #post-cover img, .moment-images img", {
     ...imageViewerOptions(),
     groupAll: true,
   });

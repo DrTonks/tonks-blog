@@ -54,6 +54,16 @@ test('public version cannot reveal an answer by enumerating private fields',asyn
  assert.equal(original.version,otherAnswer.version);
  assert.equal(original.version,otherExplanation.version);
 });
+test('reader feeds keep chat attribution, Markdown and literal syntax examples',()=>{
+ const chat=':::chat{name="朋友" avatar="./portrait.png"}\n**第一句**\n\n第二句\n:::';
+ const example='\x60\x60\x60md\n'+chat+'\n\x60\x60\x60';
+ const body=omitPollsFromSummary(chat+'\n\n旁白\n\n'+example);
+ const [message,code]=body.split('旁白');
+ assert.match(message,/\*\*朋友\*\*/);
+ assert.match(message,/\*\*第一句\*\*\n\n第二句/);
+ assert.doesNotMatch(message,/:::|portrait/);
+ assert.equal(code.trim(),example);
+});
 test('RSS and Atom render sanitized Markdown without private poll definitions',async()=>{
  const html=new MarkdownIt().render(omitPollsFromSummary(`正文\n\n${source}\n\n结尾`));
  assert.match(html,/正文/);assert.match(html,/结尾/);assert.doesNotMatch(html,/PRIVATE_EXPLANATION|answer=/);

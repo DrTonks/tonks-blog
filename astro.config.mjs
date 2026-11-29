@@ -265,7 +265,7 @@ export default defineConfig({
 			remarkGithubAdmonitionsToDirectives,
 			remarkDirective, [remarkPolls, {cacheVersion:createHash('sha256').update(readFileSync(new URL('./src/plugins/remark-polls.mjs', import.meta.url))).digest('hex')}],
 			remarkSectionize,
-			parseDirectiveNode,
+			[parseDirectiveNode, {cacheVersion:createHash('sha256').update(readFileSync(new URL('./src/plugins/remark-directive-rehype.js', import.meta.url))).digest('hex')}],
 			remarkMermaid,
 		],
 		rehypePlugins: [tableCards,

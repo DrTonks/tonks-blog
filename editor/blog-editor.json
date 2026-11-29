@@ -64,6 +64,22 @@
       ]
     },
     {
+      "id": "chat",
+      "name": "对话气泡",
+      "kind": "container",
+      "directive": "chat",
+      "attributes": {
+        "name": "{{name}}",
+        "side": "{{side}}",
+        "avatar": "{{avatar}}"
+      },
+      "fields": [
+        { "key": "name", "label": "说话人", "default": "", "required": true },
+        { "key": "side", "label": "位置（left 靠左，right 靠右）", "default": "left" },
+        { "key": "avatar", "label": "头像（可留空，支持 ./图片名 或图片网址）", "default": "" }
+      ]
+    },
+    {
       "id": "fold",
       "name": "折叠内容",
       "kind": "container",

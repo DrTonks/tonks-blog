@@ -100,6 +100,34 @@ console.log('Hello, world!');
 <p style="text-align:center">居中的引文。</p>
 <p style="text-align:right">—— 署名</p>
 
+## 对话气泡
+
+一段发言写一个 `:::chat` 块。说话人的名字在气泡上方，正文里可以加粗、放链接或分段。旁白直接写在两个块之间。
+
+```md
+:::chat{name="朋友" avatar="./朋友头像.png"}
+周末去哪里散步？
+:::
+
+我翻了翻上次出门时拍的照片。
+
+:::chat{name="Tonks" side="right" avatar="/favicon/favicon-light-128.png"}
+去江边吧，**日落前**就出发。
+:::
+```
+
+默认头像在左。写自己的发言时可以加上 `side="right"`，头像会放在最右，名字在气泡上方靠近头像，气泡里的长句仍从左往右读。把 `./朋友头像.png` 换成文章文件夹里的图片，也可以直接填 HTTPS 图片链接。省略 `avatar` 时，用名字的第一个字作头像。Obsidian 里选中文字后，右键选择「博客特殊语法 → 对话气泡」即可填写这些参数。
+
+:::chat{name="朋友"}
+周末去哪里散步？
+:::
+
+我翻了翻上次出门时拍的照片。
+
+:::chat{name="Tonks" side="right" avatar="/favicon/favicon-light-128.png"}
+去江边吧，**日落前**就出发。
+:::
+
 ## 卡片
 
 站内文章卡片自动读取标题、摘要、封面：

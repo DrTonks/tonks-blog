@@ -144,6 +144,75 @@ div.article-spoiler > .spoiler-content { display: block; }
 .custom-md .article-serif-center { font-family: "Songti SC", "Noto Serif CJK SC", SimSun, serif; text-align: center; }
 .custom-md .article-serif-right { font-family: "Songti SC", "Noto Serif CJK SC", SimSun, serif; text-align: right; }
 .custom-md .article-quote > footer { text-align: right; font-size: .85em; color: var(--text-secondary); }
+
+.custom-md .article-chat {
+  --chat-tint: currentColor;
+  display: flex;
+  align-items: flex-start;
+  gap: .65em;
+  width: fit-content;
+  max-width: 88%;
+  margin-block: 1.1em;
+}
+.custom-md .article-chat--right {
+  --chat-tint: var(--primary);
+  flex-direction: row-reverse;
+  margin-inline-start: auto;
+}
+.custom-md .chat-avatar {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.25em;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 32%;
+  background: color-mix(in srgb, var(--chat-tint) 13%, var(--card-bg));
+  color: var(--tw-prose-headings);
+  font-weight: 600;
+}
+.custom-md .chat-avatar img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  border-radius: inherit;
+  object-fit: cover;
+  cursor: default;
+}
+.custom-md .chat-avatar img:not([src]) { display: none; }
+.custom-md .chat-message { min-width: 0; overflow-wrap: anywhere; }
+.custom-md .chat-speaker {
+  margin: 0 0 .3em .15em;
+  color: var(--tw-prose-body);
+  font-size: .78em;
+  font-weight: 600;
+  line-height: 1.45;
+}
+.custom-md .article-chat--right .chat-speaker {
+  margin-inline: 0 .15em;
+  text-align: end;
+}
+.custom-md .chat-bubble {
+  padding: .55em .9em;
+  border: 1px solid color-mix(in srgb, var(--chat-tint) 16%, var(--card-bg));
+  border-radius: .2em .85em .85em .85em;
+  background: color-mix(in srgb, var(--chat-tint) 8%, var(--card-bg));
+  line-height: 1.65;
+}
+.custom-md .article-chat--right .chat-bubble {
+  border-radius: .85em .2em .85em .85em;
+  background: color-mix(in srgb, var(--primary) 14%, var(--card-bg));
+}
+#post-container .custom-md .chat-bubble > p { margin-block: .55em; }
+#post-container .custom-md .chat-bubble > :first-child { margin-block-start: 0; }
+#post-container .custom-md .chat-bubble > :last-child { margin-block-end: 0; }
+@media (max-width: 600px) {
+  .custom-md .article-chat { max-width: 96%; gap: .45em; }
+  .custom-md .chat-avatar { width: 1.95em; }
+}
 .custom-md .article-signature { margin-block: 2em; text-align: right; font-size: .9em; color: var(--text-secondary); }
 .custom-md .article-signature::before { content: ''; display: block; width: 3rem; height: 2px; margin: 0 0 1em auto; background: var(--primary); }
 

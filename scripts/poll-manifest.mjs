@@ -5,7 +5,7 @@ import {resolve} from 'node:path';
 import {frontmatter,walk} from './image-pipeline-utils.mjs';
 import remarkPolls from '../src/plugins/remark-polls.mjs';
 import directive from 'remark-directive';
-import {visit} from 'unist-util-visit';
+import {SKIP,visit} from 'unist-util-visit';
 const require=createRequire(import.meta.url);
 const astro=createRequire(require.resolve('astro'));
 const markdown=createRequire(astro.resolve('@astrojs/markdown-remark'));
@@ -14,8 +14,25 @@ const {default:parse}=await import(/* @vite-ignore */ pathToFileURL(markdown.res
 const {default:gfm}=await import(/* @vite-ignore */ pathToFileURL(markdown.resolve('remark-gfm')).href);
 export function omitPollsFromSummary(body){
   const tree=unified().use(parse).use(directive).parse(body),ranges=[];
-  visit(tree,'containerDirective',node=>{if(node.name==='poll')ranges.push([node.position.start.offset,node.position.end.offset]);});
-  for(const [start,end] of ranges.sort((a,b)=>b[0]-a[0]))body=body.slice(0,start)+body.slice(end);
+  visit(tree,'containerDirective',node=>{
+    const start=node.position.start.offset, end=node.position.end.offset;
+    if(node.name==='poll'){
+      ranges.push([start,end,'']);
+      return SKIP;
+    }
+    // Feeds and summaries render ordinary Markdown. Keep the speaker and the
+    // original message, including nested Markdown and literal code examples.
+    if(node.name==='chat'){
+      const source=body.slice(start,end);
+      const header=source.match(/^[^\r\n]*/)[0];
+      const name=(node.attributes?.name?.trim() || '匿名').replace(/[!-/:-@\[-`{-~]/g, '\\$&');
+      ranges.push([start,start+header.length,`**${name}**　`]);
+      const closing=/\n[\t >]*(:{3,}[\t ]*)$/.exec(source);
+      if(closing && end-closing[1].length >= (node.children.at(-1)?.position.end.offset ?? start))
+        ranges.push([end-closing[1].length,end,'']);
+    }
+  });
+  for(const [start,end,replacement] of ranges.sort((a,b)=>b[0]-a[0]))body=body.slice(0,start)+replacement+body.slice(end);
   return body;
 }
 export async function extractPolls(source) {

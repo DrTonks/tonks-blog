@@ -3,6 +3,28 @@ import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import fs from 'node:fs';
 const {renderMarkdown}=createRequire(import.meta.url)('./dist/adapter.cjs');
+test('chat preserves speakers, Markdown, avatar references and live source ranges', async () => {
+ const turns = [
+  ':::chat{name="朋友" avatar="./朋友头像.png"}\n**第一句**\n\n第二句。\n:::',
+  ':::chat{name="我" side="right" avatar="https://example.org/me.png"}\n好。\n:::',
+  ':::chat{name="访客"}\n再见。\n:::',
+ ];
+ const source = turns.join('\n\n旁白。\n\n');
+ const {html} = await renderMarkdown(source, {sourceMap:true});
+ const {parse} = await import('node-html-parser');
+ const rows = parse(html).querySelectorAll('.article-chat');
+ assert.equal(rows.length, 3);
+ for (const [i,row] of rows.entries()) {
+  assert.equal(source.slice(+row.getAttribute('data-preview-from'), +row.getAttribute('data-preview-to')), turns[i]);
+ }
+ assert.equal(rows[0].querySelector('.chat-speaker').text, '朋友');
+ assert.equal(rows[0].querySelectorAll('.chat-bubble > p').length, 2);
+ assert.equal(rows[0].querySelector('.chat-bubble strong').text, '第一句');
+ assert.equal(decodeURI(rows[0].querySelector('.chat-avatar img').getAttribute('src')), './朋友头像.png');
+ assert.ok(rows[1].classList.contains('article-chat--right'));
+ assert.equal(rows[1].querySelector('.chat-avatar img').getAttribute('src'), 'https://example.org/me.png');
+ assert.equal(rows[2].querySelector('.chat-avatar').text, '访');
+});
 test('Mermaid shares the blog markup, retains exact source and live-edit positions',async()=>{
  const source='flowchart TD\n  A[用户任务] --> B[领域专家]\n  B --> C[交付]';
  const fence='```mermaid\n'+source+'\n```';

@@ -33,6 +33,7 @@ export function publicMarkdown(source,{canonical,title,resolveLink=()=>null}){
     if(['containerDirective','leafDirective','textDirective'].includes(node.type)){
       if(node.name==='poll')return [paragraph('互动投票或提问：请到原文参与，本文不包含选项、答案和结果。')];
       const children=(node.children||[]).flatMap(clean);
+      if(node.type==='containerDirective' && node.name==='chat')return [paragraph(node.attributes?.name?.trim() || '匿名'),...children];
       return node.type==='textDirective'?children:children.length?children:[];
     }
     if(node.type==='image'||node.type==='imageReference'){
