@@ -1,5 +1,5 @@
 <script lang="ts">
-import { getCategoryIcon } from "../utils/category-icons";
+import { getCategoryAccent, getCategoryIcon } from "../utils/category-icons";
 import {observeArticleCounts} from '../utils/article-counts';
 import { onMount, tick } from "svelte";
 import { fly } from "svelte/transition";
@@ -168,6 +168,7 @@ interface Post {
 	slug: string;
 	data: {
 		title: string;
+		description?: string;
 		tags: string[];
 		category?: string;
 		published: Date | string;
@@ -268,10 +269,6 @@ function formatDate(value: Date | string) {
 	const month = (date.getMonth() + 1).toString().padStart(2, "0");
 	const day = date.getDate().toString().padStart(2, "0");
 	return `${month}.${day}`;
-}
-
-function formatTag(tagList: string[]) {
-	return tagList.map((tag) => `#${tag}`).join("  ");
 }
 
 $: searchTerms = appliedSearch.toLocaleLowerCase().split(/\s+/).filter(Boolean);
@@ -405,12 +402,20 @@ $: groups = Object.entries(
               </header>
 
               <div class="year-entries">
-                {#each group.posts as post, postIndex}
-                  <a href={getPostUrlBySlug(post.slug)} aria-label={post.data.title} class="archive-entry">
-                    <span class="entry-sequence">{String(postIndex + 1).padStart(2, "0")}</span>
+                {#each group.posts as post}
+                  {@const description = post.data.description?.trim()}
+                  {@const category = post.data.category?.trim() || i18n(I18nKey.uncategorized)}
+                  <a href={getPostUrlBySlug(post.slug)} aria-label={post.data.title} aria-describedby={(description ? `archive-desc-${post.slug} ` : "") + `archive-category-${post.slug}`} class="archive-entry">
                     <time datetime={asDate(post.data.published).toISOString()}>{formatDate(post.data.published)}</time>
                     <span class="entry-node" aria-hidden="true"><i></i></span>
-                    <span class="entry-title"><svg class="entry-category-icon" viewBox="0 0 24 24" fill="currentColor" role="img" aria-label={post.data.category || "文章"}><title>{post.data.category || "文章"}</title>{@html getCategoryIcon(post.data.category)}</svg>{post.data.title}</span>
+                    <span class="entry-copy">
+                      <span class="entry-title" title={post.data.title}>{post.data.title}</span>
+                      {#if description}
+                        <span class="entry-description" title={description}>
+                          <span aria-hidden="true">「</span><span class="entry-description-text" id={`archive-desc-${post.slug}`}>{description}</span><span aria-hidden="true">」</span>
+                        </span>
+                      {/if}
+                    </span>
                     <span class="entry-comment-slot">
                       {#if commentIds[post.slug]}
                         <span class="entry-comments" data-article-count={commentIds[post.slug]} hidden aria-label="文章评论数">
@@ -418,7 +423,10 @@ $: groups = Object.entries(
                         </span>
                       {/if}
                     </span>
-                    <span class="entry-tags">{formatTag(post.data.tags)}</span>
+                    <span class="entry-category" style:--category-accent={getCategoryAccent(category)} title={category}>
+                      <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">{@html getCategoryIcon(category)}</svg>
+                      <span class="entry-category-name" id={`archive-category-${post.slug}`}>{category}</span>
+                    </span>
                     <span class="entry-arrow" aria-hidden="true">→</span>
                   </a>
                 {/each}

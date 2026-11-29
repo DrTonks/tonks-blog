@@ -11,3 +11,14 @@ const icons: Record<string, string> = {
 };
 
 export const getCategoryIcon = (category?: string): string => icons[category ?? ""] ?? icons.default;
+
+const accents = new Map([
+  ["代码习作", "#2574c5"],
+  ["电科生涯", "#8550b8"],
+  ["复盘手记", "#a36812"],
+  ["学无止境", "#087e87"],
+  ["有感而发", "#438044"],
+  ["遇惑求索", "#b4496a"],
+]);
+
+export const getCategoryAccent = (category: string): string => accents.get(category) ?? "var(--primary)";

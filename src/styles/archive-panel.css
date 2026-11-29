@@ -181,9 +181,7 @@ html:not(.dark) #index-tags a.archive-tag-selected {
 .archive-summary,
 .year-code,
 .year-heading > span,
-.entry-sequence,
 .archive-entry time,
-.entry-tags,
 .archive-empty {
   font-family: "JetBrains Mono Variable", monospace;
   letter-spacing: 0.08em;
@@ -221,8 +219,8 @@ html:not(.dark) #index-tags a.archive-tag-selected {
 
 .archive-year {
   display: grid;
-  grid-template-columns: 8.5rem minmax(0, 1fr);
-  gap: 1rem;
+  grid-template-columns: 7rem minmax(0, 1fr);
+  gap: 0.65rem;
 }
 
 .archive-year + .archive-year {
@@ -230,7 +228,6 @@ html:not(.dark) #index-tags a.archive-tag-selected {
 }
 
 .year-heading {
-  position: relative;
   align-self: start;
   padding: 0.85rem 0.9rem;
   border-left: 0.25rem solid var(--signal);
@@ -260,6 +257,11 @@ html:not(.dark) #index-tags a.archive-tag-selected {
 .year-entries {
   position: relative;
   min-width: 0;
+  container-type: inline-size;
+  --date-width: 2.55rem;
+  --node-width: 1.45rem;
+  --entry-gap: 0.35rem;
+  --entry-inset: 0.55rem;
 }
 
 .year-entries::before {
@@ -267,7 +269,8 @@ html:not(.dark) #index-tags a.archive-tag-selected {
   position: absolute;
   top: 0.85rem;
   bottom: 0.85rem;
-  left: 5.92rem;
+  left: calc(var(--entry-inset) + var(--date-width) + var(--entry-gap) + var(--node-width) / 2);
+  transform: translateX(-50%);
   width: 1px;
   background: color-mix(in srgb, var(--signal-line) 52%, transparent);
 }
@@ -276,11 +279,11 @@ html:not(.dark) #index-tags a.archive-tag-selected {
   position: relative;
   display: grid;
   min-height: 3.45rem;
-  grid-template-columns: 2rem 3.2rem 1.45rem minmax(0, 1fr) auto minmax(5rem, 0.36fr) 1.5rem;
+  grid-template-columns: var(--date-width) var(--node-width) minmax(0, 1fr) auto 5.4rem 1rem;
   align-items: center;
-  gap: 0.35rem;
+  gap: var(--entry-gap);
   overflow: hidden;
-  padding: 0.35rem 0.55rem;
+  padding: 0.35rem var(--entry-inset);
   border-bottom: 1px solid color-mix(in srgb, var(--signal-line) 24%, transparent);
   border-radius: 0.35rem;
   isolation: isolate;
@@ -311,11 +314,11 @@ html:not(.dark) #index-tags a.archive-tag-selected {
   outline: none;
 }
 
-.entry-sequence,
-.archive-entry time,
-.entry-tags {
-  color: color-mix(in srgb, currentColor 46%, transparent);
-  font-size: 0.62rem;
+.archive-entry time {
+  font-size: 0.72rem;
+  font-weight: 550;
+  letter-spacing: 0.035em;
+  opacity: 0.8;
 }
 
 .entry-comment-slot { min-width:0; }
@@ -338,10 +341,14 @@ html:not(.dark) #index-tags a.archive-tag-selected {
   height: 0.45rem;
   border: 2px solid var(--card-bg);
   border-radius: 0;
+  color: var(--signal-line);
   background: var(--signal-line);
-  box-shadow: 0 0 0 1px var(--signal-line);
+  box-shadow: 0 0 0 1px currentColor;
   transform: rotate(45deg);
-  transition: transform var(--motion-signal-fast) var(--ease-signal), background-color var(--motion-signal-fast) ease;
+  transition: transform var(--motion-signal-fast) var(--ease-signal),
+    background-color var(--motion-signal-fast) ease,
+    border-color var(--motion-signal-fast) ease,
+    color var(--motion-signal-fast) ease;
 }
 
 .archive-entry:hover .entry-node i,
@@ -350,25 +357,97 @@ html:not(.dark) #index-tags a.archive-tag-selected {
   transform: rotate(0deg) scale(1.18);
 }
 
-.entry-title {
-  min-width: 0;
-  overflow: hidden;
-  font-size: 0.94rem;
-  font-weight: 800;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  transition: transform var(--motion-signal-fast) var(--ease-signal);
+html.dark .archive-entry:is(:hover, :focus-visible) .entry-node i {
+  border-color: var(--signal);
+  color: color-mix(in srgb, var(--signal-ink) 75%, var(--signal));
 }
 
-.archive-entry:hover .entry-title,
-.archive-entry:focus-visible .entry-title {
+.entry-copy {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  min-width: 0;
+  overflow: hidden;
+  transition: transform var(--motion-signal-fast) var(--ease-signal);
+}
+.entry-title,
+.entry-description-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.entry-title {
+  flex: 0 0 auto;
+  max-width: 100%;
+  font-size: 0.94rem;
+  font-weight: 800;
+}
+.entry-title:not(:last-child) {
+  max-width: calc(100% - 4.2rem);
+}
+.entry-description {
+  display: inline-flex;
+  min-width: 0;
+  font-size: 0.8rem;
+  opacity: 0.76;
+}
+
+/* Let the row own the foreground transition, including while its highlight retracts. */
+.entry-title,
+.entry-description,
+.entry-description > span {
+  transition: none;
+}
+
+.archive-entry:is(:hover, :focus-visible) .entry-copy {
   transform: translateX(0.2rem);
 }
 
-.entry-tags {
+.entry-category {
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+  min-width: 0;
+  font-size: 0.78rem;
+  color: rgb(0 0 0 / 64%);
+}
+
+.entry-category svg {
+  flex: none;
+  width: 1.15em;
+  height: 1.15em;
+  color: var(--category-accent);
+}
+
+.entry-category-name {
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  transition: none;
+}
+
+html.dark .entry-category {
+  color: rgb(255 255 255 / 72%);
+}
+
+html.dark .entry-category svg {
+  color: color-mix(in srgb, var(--category-accent) 55%, white);
+}
+
+/* The row highlight reaches the category near the end of its sweep in both directions. */
+.entry-category,
+.entry-category svg {
+  transition: color calc(var(--motion-signal-medium) * 0.16) linear calc(var(--motion-signal-medium) * 0.6);
+}
+
+.archive-entry:is(:hover, :focus-visible) .entry-category {
+  color: var(--signal-ink);
+}
+
+.archive-entry:is(:hover, :focus-visible) .entry-category svg {
+  color: color-mix(in srgb, var(--category-accent) 36%, var(--signal-ink));
 }
 
 .entry-arrow {
@@ -415,9 +494,7 @@ html:not(.dark) #index-tags a.archive-tag-selected {
 
   .archive-category-bar__scroll { width: 100%; }
 
-  .archive-year {
-    display: block;
-  }
+  .archive-year { display: block; }
 
   .year-heading {
     display: flex;
@@ -426,23 +503,17 @@ html:not(.dark) #index-tags a.archive-tag-selected {
     margin-bottom: 0.5rem;
   }
 
-  .year-heading h2 {
-    font-size: 1.45rem;
-  }
+  .year-heading h2 { font-size: 1.45rem; }
 
-  .year-entries::before {
-    left: 4.18rem;
+  .year-entries {
+    --entry-inset: 0.35rem;
   }
+}
 
-  .archive-entry {
-    grid-template-columns: 2.9rem 1.45rem minmax(0, 1fr) auto 1.2rem;
-    padding-inline: 0.35rem;
-  }
-
-  .entry-sequence,
-  .entry-tags {
-    display: none;
-  }
+@container (max-width: 30rem) {
+  .archive-entry { grid-template-columns: var(--date-width) var(--node-width) minmax(0, 1fr) auto 4.5rem 1rem; }
+  .entry-copy { flex-direction: column; align-items: stretch; gap: 0.1rem; }
+  .entry-title:not(:last-child) { max-width: 100%; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -455,19 +526,13 @@ html:not(.dark) #index-tags a.archive-tag-selected {
   .archive-entry,
   .archive-entry::before,
   .entry-node i,
-  .entry-title,
+  .entry-copy,
+  .entry-category,
+  .entry-category svg,
   .entry-arrow {
     transition: none;
     animation: none;
   }
-}
-
-/* Match the category stamps in the sidebar without widening the archive grid. */
-.entry-category-icon { display: inline-block; width: 1.15em; height: 1.15em; margin-right: .45em; vertical-align: -.18em; color: var(--text-accent); opacity: .8; }
-
-html.dark .archive-entry:is(:hover, :focus-visible) .entry-category-icon {
-  color: inherit;
-  opacity: 1;
 }
 
 /* The reset control stays outside the animated width and never changes the input space. */

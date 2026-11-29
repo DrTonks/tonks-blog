@@ -20,11 +20,16 @@ try {
   const counter=page.locator('.entry-comments:not([hidden])').first();await counter.waitFor();
   assert.equal(await counter.locator('span').textContent(),'3');
   const row=counter.locator('xpath=ancestor::a[1]');await row.scrollIntoViewIfNeeded();
-  const order=await row.evaluate(el=>{const title=el.querySelector('.entry-title').getBoundingClientRect(),count=el.querySelector('.entry-comments').getBoundingClientRect(),tags=el.querySelector('.entry-tags').getBoundingClientRect();return title.right<=count.left&&count.right<=tags.left;});
-  assert(order,'counter should be between title and tags');
+  const order=await row.evaluate(el=>{
+    const title=el.querySelector('.entry-title').getBoundingClientRect();
+    const count=el.querySelector('.entry-comments').getBoundingClientRect();
+    const category=el.querySelector('.entry-category').getBoundingClientRect();
+    return title.right<=count.left && count.right<=category.left;
+  });
+  assert(order,'counter should be between title and category');
   // textContent becomes "0" only after the zero response is actually applied.
   await page.waitForFunction(()=>[...document.querySelectorAll('.entry-comments[hidden] > span')].some(el=>el.textContent==='0'));
-  const category=await row.locator('.entry-category-icon').getAttribute('aria-label');
+  const category=await row.locator('.entry-category-name').innerText();
   const before=requests.get(countedId);
   await page.locator('.archive-category-bar button').filter({hasText:category}).first().click();
   await counter.waitFor();assert.equal(requests.get(countedId),before,'filtered remount should use count cache');
@@ -36,6 +41,7 @@ try {
   if(process.env.ARCHIVE_SCREENSHOTS)await page.screenshot({path:'.cache/archive-counts-desktop.png'});
   await page.setViewportSize({width:390,height:844});await row.scrollIntoViewIfNeeded();
   assert(await row.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'mobile row must not overflow');
+  assert(await row.locator('.entry-category-name').isVisible(),'mobile row should show its category');
   assert(await counter.isVisible());
   if(process.env.ARCHIVE_SCREENSHOTS)await page.screenshot({path:'.cache/archive-counts-mobile.png'});
   await page.waitForFunction(()=>Boolean(window.swup?.hooks));
