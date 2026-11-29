@@ -3,6 +3,7 @@ import {subscribeEmojis,loadEmojiManifest} from './community-emojis';
 import {getCommunityIdentityToken, getCommunityProfile, saveCommunityProfile, clearCommunityProfile, type CommunityProfile} from './community-identity';
 import {getBlogClientId} from './visitor-id';
 import {renderCommunityMarkdown, safeCommentUrl} from './community-markdown';
+import {watchParagraphCommentGutter} from './paragraph-comment-gutter';
 import './community-markdown.css';
 
 type Block = {id:string; text:string};
@@ -81,11 +82,15 @@ export function initializeArticleComments() {
     lockedBlocks=new Set(result.locked_blocks || []);
     counts=result.counts; total=result.count || 0;
     section!.querySelector('[data-ac-total]')!.textContent=total?String(total):'';
+    let countsChanged=false;
     document.querySelectorAll<HTMLButtonElement>('.ac-paragraph-button').forEach(b=>{
       const n=counts[b.dataset.block!] || 0;
+      if(b.dataset.count===String(n))return;
+      countsChanged=true;
       b.dataset.count=String(n); b.querySelector('span')!.textContent=n?String(n):'';
       b.setAttribute('aria-label',n?`查看本段 ${n} 条评论`:'评论这一段');
     });
+    if(countsChanged)scheduleParagraphLayout?.();
     updatePollControls();
     updateTitle();
   }
@@ -371,6 +376,7 @@ export function initializeArticleComments() {
       document.querySelector('.ac-touched')?.classList.remove('ac-touched');paragraph.classList.add('ac-touched');
     },{signal});
   }
+  const scheduleParagraphLayout=watchParagraphCommentGutter(data,signal);
   window.addEventListener('focus',()=>{if(!ephemeral){profile=getCommunityProfile();profileName();}},{signal});
   // Counts are fetched once on entry, also supplies the first page for the footer.
   void loadMain();

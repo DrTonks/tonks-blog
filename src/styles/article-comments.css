@@ -99,6 +99,18 @@
 [data-comment-block]:hover>.ac-paragraph-button,[data-comment-block]:focus-within>.ac-paragraph-button,.ac-paragraph-button[data-count]:not([data-count='0']),[data-comment-block].ac-touched>.ac-paragraph-button{opacity:1}
 .custom-md .ac-paragraph-button:hover{background:var(--signal-soft);color:var(--primary)}
 
+.custom-md .ac-paragraph-button.ac-in-gutter {
+  position: absolute;
+  left: 100%;
+  bottom: 0;
+  width: max-content;
+  height: 1lh;
+  margin: 0;
+  font-size: inherit;
+  line-height: inherit;
+}
+.ac-paragraph-button.ac-in-gutter > span { font: 500 11px/1.4 system-ui; }
+
 /* A turn's paragraphs share the avatar gutter. Embedded widgets keep their own layout. */
 .custom-md .chat-bubble > p > .ac-paragraph-button {
   --chat-comment-offset: calc(var(--chat-bubble-inset) + 1px + var(--chat-gap));
