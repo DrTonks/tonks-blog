@@ -25,7 +25,10 @@ try{
  await page.locator('[data-ac-main-list]').getByText(openText,{exact:true}).waitFor();assert(!(await page.locator('[data-ac-main-list]').textContent()).includes(quizText));
  await poll.locator('.poll-discussion').click();await page.locator('[data-ac-dialog-list]').getByText(openText,{exact:true}).waitFor();await page.locator('[data-ac-close]').click();await page.locator('[data-ac-dialog]').waitFor({state:'hidden'});
  await quiz.scrollIntoViewIfNeeded();await quiz.locator('fieldset:not([disabled])').waitFor();await quiz.locator('input').first().check();await quiz.locator('.poll-submit').click();
- await quiz.locator('.poll-discussion:not([disabled])').waitFor();await page.locator('[data-ac-main-list]').getByText(quizText,{exact:true}).waitFor();await page.locator('[data-ac-main-list]').getByText(replyText,{exact:true}).waitFor();
+ await quiz.locator('.poll-discussion:not([disabled])').waitFor();
+ const footer=page.locator('[data-ac-main-list]');
+ await footer.getByText(quizText,{exact:true}).scrollIntoViewIfNeeded();
+ await footer.getByText(replyText,{exact:true}).waitFor();
  await quiz.locator('.poll-discussion').click();await page.locator('[data-ac-dialog-list]').getByText(replyText,{exact:true}).waitFor();await page.locator('[data-ac-close]').click();await page.locator('[data-ac-dialog]').waitFor({state:'hidden'});
  await page.setViewportSize({width:390,height:844});await quiz.scrollIntoViewIfNeeded();assert(await quiz.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
  if(process.env.POLL_TEST_SCREENSHOT)await page.screenshot({path:process.env.POLL_TEST_SCREENSHOT});

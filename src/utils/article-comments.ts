@@ -53,6 +53,15 @@ export function initializeArticleComments() {
   let oldOverflow='', locked=false, sending=false, secret='';
   try{secret=localStorage.getItem('admin_secret') || '';}catch{}
   const endpoint=`${base}/blog/community/articles/${encodeURIComponent(article.id)}`;
+  // The article footer can be far below the viewport. Read previews as their threads approach.
+  const previewLoads=new WeakMap<Element,()=>void>();
+  const previewObserver=new IntersectionObserver(entries=>{
+    for(const {target,isIntersecting} of entries){
+      if(!isIntersecting)continue;
+      previewObserver.unobserve(target);
+      previewLoads.get(target)?.();
+    }
+  },{rootMargin:'320px 0px'});
   const drafts=new Map<string,string>();
   const draftStorage=`tonks_article_drafts:${article.id}`;
   try{
@@ -70,6 +79,7 @@ export function initializeArticleComments() {
   }
   function clearContent(host:HTMLElement,...nodes:Node[]){
     host.querySelectorAll('.ac-quote p').forEach(p=>quoteObserver.unobserve(p));
+    host.querySelectorAll('.ac-replies').forEach(group=>previewObserver.unobserve(group));
     for(const node of emojiContents.keys())if(host.contains(node))emojiContents.delete(node);
     host.replaceChildren(...nodes);
   }
@@ -181,44 +191,74 @@ export function initializeArticleComments() {
       const remove=button('删除',()=>{if(confirming){void manage('DELETE');return;}confirming=true;remove.textContent='确认删除';}); actions.append(remove);
     }
     body.append(actions);
-    if(comment.reply_count) {
-      const replies=element('div','ac-replies');
-      replies.id=`ac-replies-${++replyGroupId}`;
-      replies.tabIndex=-1;
-      replies.setAttribute('role','group');
-      replies.setAttribute('aria-label',`${comment.nickname || '已删除'}的回复列表`);
-      const feedback=element('div');
-      const next=button('加载更多回复',()=>{void loadReplies();},'ac-more');next.hidden=true;
-      let after:number|null=null,loading=false,loaded=false;
-      replies.hidden=true;
-      const toggle=button(`展开 ${comment.reply_count} 条回复`,()=>{
-        replies.hidden=!replies.hidden;
-        toggle.setAttribute('aria-expanded',String(!replies.hidden));
-        toggle.textContent=replies.hidden?`展开 ${comment.reply_count} 条回复`:'收起回复';
-        if(replies.hidden){
-          toggle.scrollIntoView({block:'nearest',behavior:'instant'});
-        }else{
-          // The toggle follows the thread. Start keyboard reading at its first reply.
-          replies.focus({preventScroll:true});
-          if(!loaded)void loadReplies();
-        }
-      },'ac-replies-toggle');
-      toggle.setAttribute('aria-controls',replies.id);
-      toggle.setAttribute('aria-expanded','false');
-      async function loadReplies(){
-        if(loading || signal.aborted)return;
-        loading=true;next.disabled=true;feedback.textContent='正在读取回复…';
-        try{
-          const result=await api(`?root=${comment.id}${after?`&after=${after}`:''}`);
-          if(signal.aborted || !row.isConnected)return;
-          result.comments.forEach(c=>replies.insertBefore(renderComment(c,false),feedback));
-          loaded=true;after=result.next_after || null;next.hidden=!after;feedback.replaceChildren();
-        }catch(e){if(row.isConnected)showError(feedback,e,()=>{void loadReplies();});}
-        finally{loading=false;next.disabled=false;}
-      }
-      replies.append(feedback,next);body.append(replies,toggle);
-    }
+    if(comment.reply_count)appendReplyThread(body,comment.id,comment.reply_count,comment.nickname);
     row.append(avatar,body);return row;
+  }
+  function appendReplyThread(body:HTMLElement,rootId:number,totalReplies:number,nickname:string){
+    const thread=element('div','ac-replies');
+    const preview=element('div');
+    const remaining=element('div');
+    remaining.hidden=true;
+    remaining.id=`ac-replies-${++replyGroupId}`;
+    remaining.tabIndex=-1;
+    remaining.setAttribute('role','group');
+    remaining.setAttribute('aria-label',`${nickname || '已删除'}的更多回复`);
+    const feedback=element('div');
+    const next=button('加载更多回复',loadPage,'ac-more');
+    next.hidden=true;
+    let after:number|null=null, received=0, loading=false;
+    let buffered:Comment[]=[];
+    const toggle=button('',()=>{
+      remaining.hidden=!remaining.hidden;
+      updateToggle();
+      if(remaining.hidden){
+        toggle.scrollIntoView({block:'nearest',behavior:'instant'});
+      }else{
+        renderBuffered();
+        remaining.focus({preventScroll:true});
+      }
+    },'ac-replies-toggle');
+    toggle.hidden=true;
+    toggle.setAttribute('aria-controls',remaining.id);
+    function updateToggle(){
+      toggle.hidden=totalReplies<=1;
+      toggle.setAttribute('aria-expanded',String(!remaining.hidden));
+      toggle.textContent=remaining.hidden?`展开剩余 ${totalReplies-1} 条回复`:'收起回复';
+    }
+    function renderBuffered(){
+      for(const reply of buffered)remaining.insertBefore(renderComment(reply,false),feedback);
+      buffered=[];
+    }
+    async function loadPage(){
+      if(loading || signal.aborted || !thread.isConnected)return;
+      const firstPage=received===0;
+      const message=firstPage?preview:feedback;
+      loading=true;
+      next.hidden=true;
+      message.textContent='正在读取回复…';
+      try{
+        const result=await api(`?root=${rootId}${after?`&after=${after}`:''}`);
+        if(signal.aborted || !thread.isConnected)return;
+        message.replaceChildren();
+        const page=result.comments;
+        received+=page.length;
+        after=result.next_after ?? null;
+        totalReplies=after?Math.max(totalReplies,received+1):received;
+        if(firstPage && page.length)preview.append(renderComment(page[0],false));
+        buffered.push(...(firstPage?page.slice(1):page));
+        if(!remaining.hidden)renderBuffered();
+        next.hidden=!after;
+        thread.hidden=received===0;
+        updateToggle();
+      }catch(error){
+        if(thread.isConnected)showError(message,error,loadPage);
+      }finally{loading=false;}
+    }
+    remaining.append(feedback,next);
+    thread.append(preview,remaining);
+    body.append(thread,toggle);
+    previewLoads.set(thread,loadPage);
+    previewObserver.observe(thread);
   }
   async function loadMain(append=false) {
     const generation=++mainGeneration;mainMore.disabled=true;
@@ -394,5 +434,5 @@ export function initializeArticleComments() {
   window.addEventListener('focus',()=>{if(!ephemeral){profile=getCommunityProfile();profileName();}},{signal});
   // Counts are fetched once on entry, also supplies the first page for the footer.
   void loadMain();
-  teardown=()=>{cancelParagraphHint();controller.abort();quoteObserver.disconnect();unsubscribeEmojis();emojiContents.clear();requestGeneration++;mainGeneration++;if(closingTimer)clearTimeout(closingTimer);if(dialog.open)close(true);paragraphButtons.forEach(b=>b.remove());};
+  teardown=()=>{cancelParagraphHint();controller.abort();quoteObserver.disconnect();previewObserver.disconnect();unsubscribeEmojis();emojiContents.clear();requestGeneration++;mainGeneration++;if(closingTimer)clearTimeout(closingTimer);if(dialog.open)close(true);paragraphButtons.forEach(b=>b.remove());};
 }
