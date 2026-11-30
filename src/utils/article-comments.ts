@@ -147,6 +147,7 @@ export function initializeArticleComments() {
       revealParagraph(target);
     }));
   }
+  let replyGroupId=0;
   function renderComment(comment:Comment,showContext:boolean) {
     const row=element('article','ac-comment community-comment'), avatar=element('span','ac-avatar community-comment__avatar',comment.nickname.slice(0,1));
     if(comment.status==='published') {
@@ -167,8 +168,10 @@ export function initializeArticleComments() {
     if(showContext && comment.quote){const ref=element('blockquote','ac-quote');showQuote(ref,comment.quote,comment.block_id,true);body.append(ref);}
     const content=element('div','ac-comment-body community-comment__content');renderCommunityMarkdown(content,comment.content);emojiContents.set(content,comment.content);body.append(content);
     const actions=element('div','ac-comment-actions');
-    const time=element('time','community-comment__time',new Date(comment.created_at).toLocaleDateString('zh-CN'));time.dateTime=comment.created_at;name.append(time);
-    if(comment.status==='published') actions.append(button('↳ 回复',()=>open(comment.block_id,comment,true),'community-comment__reply-button'));
+    const time=element('time','',new Date(comment.created_at).toLocaleDateString('zh-CN'));
+    time.dateTime=comment.created_at;
+    actions.append(time);
+    if(comment.status==='published') actions.append(button('回复',()=>open(comment.block_id,comment,true),'ac-comment-reply'));
     if(secret && comment.status!=='deleted') {
       const manage=async(method:string,state?:string)=>{
         try{await api(`/${comment.id}`,{method,body:state?JSON.stringify({status:state}):undefined});await refresh();}catch(e){status.textContent=(e as Error).message;}
@@ -180,6 +183,10 @@ export function initializeArticleComments() {
     body.append(actions);
     if(comment.reply_count) {
       const replies=element('div','ac-replies');
+      replies.id=`ac-replies-${++replyGroupId}`;
+      replies.tabIndex=-1;
+      replies.setAttribute('role','group');
+      replies.setAttribute('aria-label',`${comment.nickname || '已删除'}的回复列表`);
       const feedback=element('div');
       const next=button('加载更多回复',()=>{void loadReplies();},'ac-more');next.hidden=true;
       let after:number|null=null,loading=false,loaded=false;
@@ -188,8 +195,15 @@ export function initializeArticleComments() {
         replies.hidden=!replies.hidden;
         toggle.setAttribute('aria-expanded',String(!replies.hidden));
         toggle.textContent=replies.hidden?`展开 ${comment.reply_count} 条回复`:'收起回复';
-        if(!replies.hidden && !loaded)void loadReplies();
+        if(replies.hidden){
+          toggle.scrollIntoView({block:'nearest',behavior:'instant'});
+        }else{
+          // The toggle follows the thread. Start keyboard reading at its first reply.
+          replies.focus({preventScroll:true});
+          if(!loaded)void loadReplies();
+        }
       },'ac-replies-toggle');
+      toggle.setAttribute('aria-controls',replies.id);
       toggle.setAttribute('aria-expanded','false');
       async function loadReplies(){
         if(loading || signal.aborted)return;
@@ -202,7 +216,7 @@ export function initializeArticleComments() {
         }catch(e){if(row.isConnected)showError(feedback,e,()=>{void loadReplies();});}
         finally{loading=false;next.disabled=false;}
       }
-      replies.append(feedback,next);body.append(toggle,replies);
+      replies.append(feedback,next);body.append(replies,toggle);
     }
     row.append(avatar,body);return row;
   }

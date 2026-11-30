@@ -22,6 +22,9 @@
 .ac-comment-body{font-size:.9rem;line-height:1.8;margin:.3rem 0;overflow-wrap:anywhere}
 .ac-comment-actions{display:flex;align-items:center;gap:.65rem;flex-wrap:wrap;font-size:.72rem;color:color-mix(in srgb,currentColor 50%,transparent)}
 .ac-comment-actions button{padding:.15rem .25rem;font-size:.72rem}
+.ac-comment-actions time{color:color-mix(in srgb,var(--ac-text) 68%,transparent);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ac-comment-actions .ac-comment-reply{min-height:1.5rem;color:var(--btn-content);font-weight:600}
+.ac-comment-reply:is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:.2em}
 .ac-replies{padding-left:.75rem;border-left:1px solid var(--signal-line);margin-top:.65rem}
 .ac-replies .ac-comment{grid-template-columns:24px minmax(0,1fr);gap:.5rem;padding:.7rem 0}
 .ac-replies .ac-avatar{width:24px;height:24px;font-size:.7rem}
@@ -30,7 +33,8 @@
 .ac-section .ac-replies .ac-comment-name,.ac-dialog .ac-replies .ac-comment-name{font-size:.72rem;gap:.3rem .45rem;flex-wrap:wrap}
 .ac-section .ac-replies .ac-comment-body,.ac-dialog .ac-replies .ac-comment-body{font-size:.78rem;line-height:1.6;margin:.2rem 0}
 .ac-section .ac-replies .ac-comment-actions button,.ac-dialog .ac-replies .ac-comment-actions button{font-size:.68rem}
-.ac-section .ac-replies-toggle,.ac-dialog .ac-replies-toggle{display:block;padding:.2rem 0;margin-top:.35rem;font-size:.72rem;color:var(--primary)}
+.ac-section .ac-replies-toggle,.ac-dialog .ac-replies-toggle{display:block;min-height:1.5rem;padding:.2rem 0;margin-top:.35rem;font-size:.72rem;color:var(--btn-content)}
+.ac-section .ac-replies-toggle{scroll-margin-block-start:6rem}
 .ac-quote{margin:0;border-left:2px solid var(--primary);padding:.2rem .8rem;font-size:.82rem;line-height:1.7;color:color-mix(in srgb,currentColor 65%,transparent);overflow-wrap:anywhere}
 .ac-quote p{margin:0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .ac-quote.is-expanded p{-webkit-line-clamp:unset}
