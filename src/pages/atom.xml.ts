@@ -1,28 +1,21 @@
 import { getImage } from "astro:assets";
-import { getCollection } from "astro:content";
-import type { APIContext, ImageMetadata } from "astro";
+import type { APIContext } from "astro";
 import MarkdownIt from "markdown-it";
 import { parse as htmlParser } from "node-html-parser";
 import sanitizeHtml from "sanitize-html";
 import { siteConfig, profileConfig } from "@/config";
-import { getSortedPosts } from "@/utils/content-utils";
+import { getPostsByPublishedDate } from "@/utils/content-utils";
+import { feedImages } from "@/utils/feed-images";
 import { omitPollsFromSummary } from "../../scripts/poll-manifest.mjs";
 
 const markdownParser = new MarkdownIt();
-
-// get dynamic import of images as a map collection
-const imagesGlob = import.meta.glob<{ default: ImageMetadata }>(
-	"/src/content/**/*.{jpeg,jpg,png,gif,webp}", // include posts and assets
-);
 
 export async function GET(context: APIContext) {
 	if (!context.site) {
 		throw Error("site not set");
 	}
 
-	// Use the same ordering as site listing (pinned first, then by published desc)
-	// 过滤掉加密文章和草稿文章
-	const posts = (await getSortedPosts()).filter((post) => !post.data.encrypted && post.data.draft !== true);
+	const posts = (await getPostsByPublishedDate()).filter((post) => !post.data.encrypted && post.data.draft !== true);
 	
 	// 创建Atom feed头部
 	let atomFeed = `<?xml version="1.0" encoding="utf-8"?>
@@ -87,7 +80,7 @@ export async function GET(context: APIContext) {
 					}
 				}
 
-				const imageMod = await imagesGlob[importPath]?.()?.then(
+				const imageMod = await feedImages[importPath]?.()?.then(
 					(res) => res.default,
 				);
 				if (imageMod) {

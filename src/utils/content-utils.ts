@@ -10,7 +10,7 @@ async function getAllPosts() {
 	});
 }
 
-// 主页/列表/RSS：置顶优先，再按发布日期倒序
+// 首页列表和文章导航优先显示置顶文章。
 async function getRawSortedPosts() {
 	const allBlogPosts = await getAllPosts();
 
@@ -45,22 +45,15 @@ export type PostForList = {
 	slug: string;
 	data: CollectionEntry<"posts">["data"];
 };
-// 归档页：纯按发布日期倒序，不受置顶影响
+
+export async function getPostsByPublishedDate() {
+	const posts = await getAllPosts();
+	return posts.sort((a, b) => b.data.published.getTime() - a.data.published.getTime());
+}
+
 export async function getSortedPostsList(): Promise<PostForList[]> {
-	const allBlogPosts = await getAllPosts();
-
-	const sortedPostsList = allBlogPosts
-		.sort(
-			(a, b) =>
-				new Date(b.data.published).getTime() -
-				new Date(a.data.published).getTime(),
-		)
-		.map((post) => ({
-			slug: post.slug,
-			data: post.data,
-		}));
-
-	return sortedPostsList;
+	const posts = await getPostsByPublishedDate();
+	return posts.map(({ slug, data }) => ({ slug, data }));
 }
 export type Tag = {
 	name: string;
