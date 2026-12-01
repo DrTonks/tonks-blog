@@ -26,6 +26,19 @@
 .ac-comment-actions .ac-comment-reply{min-height:1.5rem;color:var(--btn-content);font-weight:600}
 .ac-comment-reply:is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:.2em}
 .ac-replies{padding-left:.75rem;border-left:1px solid var(--signal-line);margin-top:.65rem}
+.ac-replies-panel {
+  display: grid;
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transition: grid-template-rows 260ms ease-in-out, opacity 200ms ease, visibility 0s;
+}
+.ac-replies-panel[inert] {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+  transition-delay: 0s, 0s, 260ms;
+}
+.ac-replies-panel__content { min-height: 0; overflow: clip; }
 .ac-replies .ac-comment{grid-template-columns:24px minmax(0,1fr);gap:.5rem;padding:.7rem 0}
 .ac-replies .ac-avatar{width:24px;height:24px;font-size:.7rem}
 .ac-section .ac-replies .ac-comment,.ac-dialog .ac-replies .ac-comment{grid-template-columns:24px minmax(0,1fr);gap:.5rem;padding:.55rem 0}

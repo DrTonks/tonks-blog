@@ -11,6 +11,41 @@ function comment(id,root=id){
     created_at:'2026-09-01',status:'published',website:'',quote:'',block_id:null};
 }
 
+// Arm before the input so the first and last rendered frames are both measured.
+async function measureToggle(panel,activate){
+  const recording=await panel.evaluateHandle(el=>{
+    const toggle=document.querySelector(`[aria-controls="${el.id}"]`);
+    const samples=[];
+    function sample(){samples.push({height:el.getBoundingClientRect().height,opacity:Number(getComputedStyle(el).opacity)});}
+    sample();
+    const done=new Promise(resolve=>toggle.addEventListener('click',()=>{
+      let frame;
+      const tick=()=>{sample();frame=requestAnimationFrame(tick);};
+      tick();
+      Promise.allSettled(el.getAnimations().map(animation=>animation.finished)).then(()=>{
+        cancelAnimationFrame(frame);
+        sample();
+        resolve(samples);
+      });
+    },{once:true}));
+    return {done};
+  });
+  try{
+    await activate();
+    return await recording.evaluate(record=>record.done);
+  }finally{await recording.dispose();}
+}
+
+function assertAnimated(samples,opening){
+  const [closed,expanded]=opening?[samples[0],samples.at(-1)]:[samples.at(-1),samples[0]];
+  assert.equal(closed.height,0);
+  assert.equal(closed.opacity,0);
+  assert(expanded.height>0);
+  assert.equal(expanded.opacity,1);
+  assert(samples.some(s=>s.height>0 && s.height<expanded.height && s.opacity>0 && s.opacity<1),
+    'Expected a rendered frame with intermediate height and opacity');
+}
+
 try{
   for(const mobile of [false,true]){
     const page=await browser.newPage({viewport:{width:mobile?390:1360,height:840},hasTouch:mobile});
@@ -59,7 +94,7 @@ try{
     const controlled=thread.getByRole('group',{includeHidden:true});
     assert.equal(await toggle.getAttribute('aria-controls'),await controlled.getAttribute('id'));
     const open=()=>mobile?toggle.tap():toggle.press('Enter');
-    await open();
+    assertAnimated(await measureToggle(controlled,open),true);
     assert.equal(await toggle.getAttribute('aria-expanded'),'true');
     if(!mobile)assert(await controlled.evaluate(el=>el===document.activeElement));
     assert.deepEqual(await visible(),['留言 31','留言 32']);
@@ -69,23 +104,47 @@ try{
     ]);
     if(mobile){
       await toggle.tap();
+      assert(await controlled.evaluate(el=>el.inert));
+      await controlled.waitFor({state:'hidden'});
       assert.deepEqual(await visible(),['留言 31']);
       releasePage.resolve();
       await open();
     }
     const last=thread.getByText('留言 33',{exact:true});
     await last.waitFor();
+    await controlled.evaluate(el=>Promise.allSettled(el.getAnimations().map(animation=>animation.finished)));
     const lastBounds=await last.boundingBox();
     assert((await toggle.boundingBox()).y >= lastBounds.y+lastBounds.height);
-    await thread.getByRole('button',{name:'收起回复'}).click();
+    assertAnimated(await measureToggle(controlled,()=>thread.getByRole('button',{name:'收起回复'}).click()),false);
     assert.equal(await toggle.getAttribute('aria-expanded'),'false');
     assert.deepEqual(await visible(),['留言 31']);
-    await open();
+    // Reverse an in-progress expansion; the panel must settle back at the preview.
+    const reversed=await toggle.evaluate(async button=>{
+      const panel=document.getElementById(button.getAttribute('aria-controls'));
+      button.click();
+      const opening=panel.getAnimations().find(a=>a.transitionProperty==='grid-template-rows');
+      if(!opening)return false;
+      opening.pause();
+      opening.currentTime=opening.effect.getTiming().duration/2;
+      const midHeight=panel.getBoundingClientRect().height;
+      opening.play();
+      button.click();
+      await Promise.allSettled(panel.getAnimations().map(a=>a.finished));
+      return midHeight>0 && panel.inert && panel.getBoundingClientRect().height===0;
+    });
+    assert(reversed);
+    await page.emulateMedia({reducedMotion:'reduce'});
+    const instantOpen=await measureToggle(controlled,open);
+    assert.equal(instantOpen[0].height,0);
+    assert(instantOpen[1].height>0 && instantOpen[1].opacity===1);
     assert.deepEqual(await visible(),['留言 31','留言 32','留言 33']);
+    const instantClose=await measureToggle(controlled,()=>toggle.click());
+    assert.equal(instantClose[1].height,0);
+    assert.equal(instantClose[1].opacity,0);
     assert.equal(firstPageReads,2); // Includes the failed preview and its retry.
     assert.equal(secondPageReads,1);
     assert.deepEqual(errors,[]);
     await page.close();
-    console.log(`PASS ${mobile?'touch paragraph dialog':'desktop footer'}: default preview, retry, pagination, collapse and cached reopen`);
+    console.log(`PASS ${mobile?'touch paragraph dialog':'desktop footer'}: preview, retry, pagination, animated expand/collapse, reversal, reduced motion and cached reopen`);
   }
 }finally{await browser.close();}

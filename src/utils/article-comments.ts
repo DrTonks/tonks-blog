@@ -197,8 +197,9 @@ export function initializeArticleComments() {
   function appendReplyThread(body:HTMLElement,rootId:number,totalReplies:number,nickname:string){
     const thread=element('div','ac-replies');
     const preview=element('div');
-    const remaining=element('div');
-    remaining.hidden=true;
+    const remaining=element('div','ac-replies-panel');
+    const content=element('div','ac-replies-panel__content');
+    remaining.inert=true;
     remaining.id=`ac-replies-${++replyGroupId}`;
     remaining.tabIndex=-1;
     remaining.setAttribute('role','group');
@@ -209,10 +210,18 @@ export function initializeArticleComments() {
     let after:number|null=null, received=0, loading=false;
     let buffered:Comment[]=[];
     const toggle=button('',()=>{
-      remaining.hidden=!remaining.hidden;
+      remaining.inert=!remaining.inert;
       updateToggle();
-      if(remaining.hidden){
-        toggle.scrollIntoView({block:'nearest',behavior:'instant'});
+      if(remaining.inert){
+        toggle.focus({preventScroll:true});
+        // Once a long thread has folded, its toggle may be above the viewport.
+        const keepToggleVisible=()=>{
+          if(remaining.inert && document.activeElement===toggle)toggle.scrollIntoView({block:'nearest',behavior:'instant'});
+        };
+        const fold=remaining.getAnimations().find(animation=>
+          animation instanceof CSSTransition && animation.transitionProperty==='grid-template-rows');
+        if(fold)void fold.finished.then(keepToggleVisible,()=>{}); // Reopening cancels the fold.
+        else keepToggleVisible();
       }else{
         renderBuffered();
         remaining.focus({preventScroll:true});
@@ -222,11 +231,11 @@ export function initializeArticleComments() {
     toggle.setAttribute('aria-controls',remaining.id);
     function updateToggle(){
       toggle.hidden=totalReplies<=1;
-      toggle.setAttribute('aria-expanded',String(!remaining.hidden));
-      toggle.textContent=remaining.hidden?`展开剩余 ${totalReplies-1} 条回复`:'收起回复';
+      toggle.setAttribute('aria-expanded',String(!remaining.inert));
+      toggle.textContent=remaining.inert?`展开剩余 ${totalReplies-1} 条回复`:'收起回复';
     }
     function renderBuffered(){
-      for(const reply of buffered)remaining.insertBefore(renderComment(reply,false),feedback);
+      for(const reply of buffered)content.insertBefore(renderComment(reply,false),feedback);
       buffered=[];
     }
     async function loadPage(){
@@ -246,7 +255,7 @@ export function initializeArticleComments() {
         totalReplies=after?Math.max(totalReplies,received+1):received;
         if(firstPage && page.length)preview.append(renderComment(page[0],false));
         buffered.push(...(firstPage?page.slice(1):page));
-        if(!remaining.hidden)renderBuffered();
+        if(!remaining.inert)renderBuffered();
         next.hidden=!after;
         thread.hidden=received===0;
         updateToggle();
@@ -254,7 +263,8 @@ export function initializeArticleComments() {
         if(thread.isConnected)showError(message,error,loadPage);
       }finally{loading=false;}
     }
-    remaining.append(feedback,next);
+    content.append(feedback,next);
+    remaining.append(content);
     thread.append(preview,remaining);
     body.append(thread,toggle);
     previewLoads.set(thread,loadPage);
