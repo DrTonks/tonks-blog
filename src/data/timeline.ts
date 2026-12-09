@@ -386,7 +386,7 @@ export const timelineData: TimelineItem[] = [
 	{
 		"id": "2026-09-scholarship-uestc",
 		"title": "2025-2026年度电子科技大学信息与软件工程学院一等奖学金",
-		"description": "多500块钱",
+		"description": "比去年多500块钱",
 		"type": "achievement",
 		"startDate": "2026-09-11",
 		"endDate": "2026-10-14",
@@ -401,7 +401,7 @@ export const timelineData: TimelineItem[] = [
 	{
 		"id": "2026-10-aiinfor",
 		"title": "2026电子科技大学AI+信息素养大赛-校赛二等奖",
-		"description": "AI正在摧毁大部分形式的软件学科竞赛（虽说是野鸡比赛，但这也太野了）",
+		"description": "含金量堪比高中数独竞赛",
 		"type": "achievement",
 		"startDate": "2026-09-19",
 		"endDate": "2026-10-11",
@@ -410,7 +410,8 @@ export const timelineData: TimelineItem[] = [
 		"organization": "电子科技大学信息与软件工程学院",
 		"color": "#F59E0B",
 		"image": [
-			"/images/projects/xiaosaiAI.jpg"
+			"/images/projects/aisuyang.jpg",
+			"/images/projects/aisuyang2.png"
 		]
 	},
 ];

@@ -201,7 +201,7 @@
 	"raintern/ra": {
 		"summary": "我知道这个板块是AI摘要，显然我修改了这部分。虽然开这个头不太好，但我不想看到AI对这些文字的总结。我也不知道为啥。",
 		"model": "tonks-flash",
-		"requestedModel": "tonks-flash",
+		"requestedModel": "tonks",
 		"generatedAt": "2026-11-19T13:50:49.857Z",
 		"promptVersion": "1",
 		"contentHash": "db9136c5955d09cade889527eb7e8ee34e12fdf969b0e7aa270dd4e8ddd558ef"
@@ -221,5 +221,13 @@
 		"generatedAt": "2026-11-19T13:59:21.529Z",
 		"promptVersion": "1",
 		"contentHash": "cfc86314d98e570021a1593b105552686c4d1fcab1a13e74f836e11d573d9bfc"
+	},
+	"lovestory/love": {
+		"summary": "我知道这个板块是AI摘要，但我不想看到AI对这些文字的总结。而且我在上一篇“有感而发”文章里也已经这样干过了。总不能空着吧？不写摘要写什么呢？那我在这里唱唱歌好了——在哪段年岁会妥协？ 你慢慢抽离指尖是一种美学",
+		"model": "tonks-flash",
+		"requestedModel": "tonks",
+		"generatedAt": "2026-11-29T11:09:36.652Z",
+		"promptVersion": "1",
+		"contentHash": "97d83d07db48c410458128350311fb3f0443a6ad0efea37b180e36a75a81821f"
 	}
 }
