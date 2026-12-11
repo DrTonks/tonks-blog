@@ -176,7 +176,7 @@ export function attachCommunityEmojiPicker(
 		const displayed = Math.min(visibleLimit, seen.size);
 		more.hidden = displayed >= seen.size;
 		more.setAttribute("aria-label", `加载更多表情，下一批 ${Math.min(80, seen.size - displayed)} 个`);
-		message.textContent = seen.size ? `已显示 ${displayed} / ${seen.size} 个表情` : query ? "没有匹配的表情" : "暂无表情";
+		message.textContent = seen.size ? "" : query ? "没有匹配的表情" : "暂无表情";
 	};
 	toggle.addEventListener("click", () => setOpen(picker.hidden), { signal });
 	close.addEventListener("click", () => setOpen(false, true), { signal });
