@@ -823,6 +823,7 @@ import { boundedNavigationScroll } from "../utils/navigation-scroll";
 import { createSidebarLayoutTransition } from "../utils/sidebar-layout-transition";
 import { createBannerNavigation } from "../utils/banner-navigation";
 import { installPostList } from "../utils/post-list-navigation";
+import { reusePagePreloads } from "../utils/page-preloads";
 import { installArticleCounts } from "../utils/article-counts";
 import { installAgentTools } from '../utils/agent-tools.mjs';
 void installAgentTools();
@@ -1333,6 +1334,7 @@ const setup = () => {
 	// 避免多次文章切换后相同的延迟操作不断叠加。
 	if (window.__tonksLayoutSwupHooksReady) return;
 	window.__tonksLayoutSwupHooksReady = true;
+	reusePagePreloads(swup);
 
 	// Vite owns injected styles and their HMR lifecycle. Swup must not remove
 	// them: retained islands and cached modules will not inject them again.

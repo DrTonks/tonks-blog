@@ -222,26 +222,26 @@ if (document.readyState === 'loading') {
 {import.meta.env.PROD && <script is:inline define:vars={{scriptUrl: url('/pagefind/pagefind.js')}}>
 async function loadPagefind() {
     try {
-        const response = await fetch(scriptUrl, { method: 'HEAD' });
-        if (!response.ok) {
-            throw new Error(`Pagefind script not found: ${response.status}`);
-        }
-
-        const pagefind = await import(scriptUrl);
-
-        await pagefind.options({
-            excerptLength: 20
-        });
-
-        window.pagefind = pagefind;
-
+        // Swup replays this script. Share initialization across visits, but
+        // notify the current search panel even when the module is already ready.
+        const retry = window.__tonksPagefindRetry || 0;
+        window.__tonksPagefindLoad ??= import(retry ? `${scriptUrl}?retry=${retry}` : scriptUrl)
+            .then(async pagefind => {
+                await pagefind.options({ excerptLength: 20 });
+                return pagefind;
+            })
+            .catch(error => {
+                // Browsers can cache failed module imports by URL.
+                window.__tonksPagefindRetry = retry + 1;
+                delete window.__tonksPagefindLoad;
+                throw error;
+            });
+        window.pagefind = await window.__tonksPagefindLoad;
         document.dispatchEvent(new CustomEvent('pagefindready'));
-        console.log('Pagefind loaded and initialized successfully, event dispatched.');
     } catch (error) {
         console.error('Failed to load Pagefind:', error);
         delete window.pagefind;
         document.dispatchEvent(new CustomEvent('pagefindloaderror'));
-        console.log('Pagefind load error, event dispatched.');
     }
 }
 
