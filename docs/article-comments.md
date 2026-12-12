@@ -2,6 +2,12 @@
 
 非 draft、非加密文章自动启用；不修改 Markdown 正文。主页的三个群聊保持原样。
 
+## 首页和归档计数
+
+卡片距离视口约 200px 时，`src/utils/article-counts.ts` 合并查询公开评论数，结果在当前页面内存中保留 60 秒。默认经 `POST /api/blog/community/articles/comment-counts` 发送 `{"articleIds":["文章 ID"]}`，每批 1 到 32 个 ID，每个最多 128 个字符，请求体最多 8 KiB。返回的 `counts` 按 ID 映射公开评论和回复总数，不包含正文。数量为零时隐藏标记，未返回的 ID 不按零缓存。
+
+只有接口返回 404、405 或 501 时才临时切回逐篇查询。限流、服务异常和缺项不会触发额外查询。切换归档筛选条件或离开列表时取消旧请求。可运行 `node --experimental-strip-types --test scripts/client-requests.test.mjs` 验证。
+
 ## 写作与映射
 
 构建时从最终 HTML 的普通段落提取原文，生成稳定段落 ID 和独立清单 `dist/community/comment-manifest.json`。空白规范化、脚注编号不会改变段落身份；唯一原文的段落可移动、前后可插入新段落。修改原文产生新 ID，旧讨论保留快照并标记原文已更新或移除。不做相似度猜测。重复段落使用相邻段落区分，仍有歧义的段落不开放单独评论。
