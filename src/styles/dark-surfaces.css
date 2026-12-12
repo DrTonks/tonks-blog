@@ -23,7 +23,6 @@
 :root.dark .custom-md .article-post-card { background: color-mix(in srgb, var(--card-bg) 97%, white) !important; }
 :root.dark .custom-md .article-post-card:hover { background: color-mix(in srgb, var(--card-bg) 94%, white) !important; }
 :root.dark .custom-md .article-audio { background: linear-gradient(135deg, color-mix(in srgb, var(--card-bg) 95%, white), var(--card-bg)) !important; }
-:root.dark .article-figure.is-loading::after { background: rgb(255 255 255 / 7%) !important; }
 :root.dark .custom-md a:not(:where(.no-styling, .no-styling *, .anchor, .article-post-card, .preview-github, [data-footnote-ref], [data-footnote-backref], .expressive-code *, .katex *)):is(:hover, :focus-visible) { background-color: rgb(255 255 255 / 7%) !important; }
 
 /* Timeline: keep the colored rail, nodes and perimeter; neutralize their light. */
