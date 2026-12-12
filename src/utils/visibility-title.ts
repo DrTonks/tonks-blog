@@ -32,44 +32,56 @@ export function installVisibilityTitle() {
 	if (runtime.__tonksVisibilityTitleCleanup) return;
 
 	let visibleTitle = document.title;
-	let writingTitle = false;
+	let awayTimer: number | undefined;
+	let wasHidden = document.hidden;
+	let leaving = false;
 
-	const writeTitle = (title: string) => {
-		if (!title || document.title === title) return;
-		writingTitle = true;
-		document.title = title;
-		queueMicrotask(() => {
-			writingTitle = false;
-		});
-	};
-
+	// Only a visible → hidden transition starts a reminder. Updating the title
+	// during a route change must not restart the countdown.
 	const syncTitle = () => {
-		const next = resolveVisibilityTitle(
-			visibleTitle,
-			document.title,
-			document.hidden,
-		);
+		const next = resolveVisibilityTitle(visibleTitle, document.title, awayTimer !== undefined);
 		visibleTitle = next.visibleTitle;
-		writeTitle(next.pageTitle);
+		if (next.pageTitle && document.title !== next.pageTitle) document.title = next.pageTitle;
 	};
 
-	const titleObserver = new MutationObserver(() => {
-		if (writingTitle) return;
+	const restore = () => {
+		window.clearTimeout(awayTimer);
+		awayTimer = undefined;
 		syncTitle();
-	});
+	};
+	const visibilityChanged = () => {
+		const hidden = document.hidden;
+		if (!hidden) restore();
+		else if (!wasHidden && !leaving) {
+			awayTimer = window.setTimeout(restore, 12_000);
+			syncTitle();
+		}
+		wasHidden = hidden;
+	};
+	const pageHidden = () => {
+		leaving = true;
+		restore();
+	};
+	const pageShown = () => {
+		leaving = false;
+		wasHidden = document.hidden;
+		restore();
+	};
 
-	titleObserver.observe(document.head, {
-		childList: true,
-		subtree: true,
-		characterData: true,
-	});
-	document.addEventListener("visibilitychange", syncTitle);
-	syncTitle();
+	const titleObserver = new MutationObserver(syncTitle);
+	titleObserver.observe(document.head, { childList: true, subtree: true, characterData: true });
+	document.addEventListener("visibilitychange", visibilityChanged);
+	document.addEventListener("freeze", restore);
+	window.addEventListener("pagehide", pageHidden);
+	window.addEventListener("pageshow", pageShown);
 
 	runtime.__tonksVisibilityTitleCleanup = () => {
 		titleObserver.disconnect();
-		document.removeEventListener("visibilitychange", syncTitle);
-		if (document.title === AWAY_PAGE_TITLE) document.title = visibleTitle;
+		document.removeEventListener("visibilitychange", visibilityChanged);
+		document.removeEventListener("freeze", restore);
+		window.removeEventListener("pagehide", pageHidden);
+		window.removeEventListener("pageshow", pageShown);
+		restore();
 		delete runtime.__tonksVisibilityTitleCleanup;
 	};
 }
