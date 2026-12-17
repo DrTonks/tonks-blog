@@ -14,18 +14,13 @@ export function attachEmojiPreview(source: HTMLImageElement) {
     const dialog = document.createElement('dialog')
     dialog.className = 'community-image-preview'
     dialog.setAttribute('aria-label', `表情预览：${source.alt}`)
-    const close = document.createElement('button')
-    close.type = 'button'
-    close.className = 'community-image-preview__close'
-    close.textContent = '关闭预览 ×'
-    close.autofocus = true
     const image = document.createElement('img')
     image.src = source.currentSrc || source.src
     image.alt = source.alt
     image.draggable = false
     const caption = document.createElement('p')
     caption.textContent = source.title || source.alt
-    dialog.append(close, image, caption)
+    dialog.append(image, caption)
     const observer = new MutationObserver(() => {
       if (!source.isConnected || !dialog.isConnected) dismiss()
     })
@@ -37,16 +32,13 @@ export function attachEmojiPreview(source: HTMLImageElement) {
       if (source.isConnected) source.focus({ preventScroll: true })
     }
     closeCurrentPreview = dismiss
-    close.addEventListener('click', dismiss)
     dialog.addEventListener('cancel', event => { event.preventDefault(); dismiss() })
     // Keep interactions inside the existing community modal's event boundary.
     dialog.addEventListener('pointerdown', event => event.stopPropagation())
     dialog.addEventListener('keydown', event => event.stopPropagation())
     dialog.addEventListener('click', event => {
       event.stopPropagation()
-      if (event.target !== dialog) return
-      const rect = dialog.getBoundingClientRect()
-      if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) dismiss()
+      if (event.target === dialog) dismiss()
     })
     communityOverlayHost(source).append(dialog)
     dialog.showModal()
