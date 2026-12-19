@@ -162,8 +162,9 @@ export function initializeArticleComments() {
     const row=element('article','ac-comment community-comment'), avatar=element('span','ac-avatar community-comment__avatar',comment.nickname.slice(0,1));
     if(comment.status==='published') {
       const img=element('img');img.alt='';img.loading='lazy';img.decoding='async';
-      img.src=`${endpoint}/avatar/${comment.id}`;
+      img.draggable=false;img.referrerPolicy='no-referrer';
       img.addEventListener('error',()=>{if(!img.dataset.fallback){img.dataset.fallback='true';img.src+= '?fallback=1';}else img.remove();},{signal});
+      img.src=`${endpoint}/avatar/${comment.id}`;
       avatar.append(img);
     }
     const body=element('div'), name=element('div','ac-comment-name community-comment__meta',comment.nickname || '已删除');

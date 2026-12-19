@@ -31,6 +31,7 @@ services={
     'get_community_rate_limit_keys':lambda r:(digest(r.remote_addr or ''),digest(r.headers.get('X-Client-ID',''))),
     'community_comment_limiter':CommunityBurstLimiter(30),
     'comment_moderator':PreviewModerator(),
+    'article_avatar_response':lambda identity, fallback:avatar(),
     'community_qq_number':lambda email:None,
     'community_qq_avatar_url':lambda number:'/local-avatar.svg',
     'community_avatar_svg':lambda email:'<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><rect width="40" height="40" rx="20" fill="#799bb5"/></svg>',

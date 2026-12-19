@@ -786,24 +786,20 @@ function buildComment(
 	image.decoding = "async";
 	image.draggable = false;
 	image.referrerPolicy = "no-referrer";
-	image.dataset.avatarStage = "qq-or-gravatar";
-	image.src = `${API_BASE}/blog/community/avatar/${comment.id}`;
+	const avatarUrl = `${API_BASE}/blog/community/avatar/${comment.id}`;
 	image.addEventListener("load", () => {
 		fallback.hidden = true;
 	});
 	image.addEventListener("error", () => {
-		const stage = image.dataset.avatarStage;
-		if (stage === "qq-or-gravatar") {
-			image.dataset.avatarStage = "gravatar";
-			image.src = `${API_BASE}/blog/community/avatar/${comment.id}?fallback=1`;
-		} else if (stage === "gravatar") {
-			image.dataset.avatarStage = "local";
-			image.src = `${API_BASE}/blog/community/avatar/${comment.id}?fallback=2`;
+		if (!image.dataset.fallback) {
+			image.dataset.fallback = "true";
+			image.src = `${avatarUrl}?fallback=1`;
 		} else {
 			image.remove();
 			fallback.hidden = false;
 		}
 	});
+	image.src = avatarUrl;
 	fallback.hidden = false;
 	avatar.append(fallback, image);
 
