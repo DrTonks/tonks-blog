@@ -1,0 +1,91 @@
+/* Same page, with the banner's space removed before the first paint.
+   auto = scripts did not run. lite = the reader chose this mode. */
+html[data-reading] {
+  --banner-height-extend: 0px !important;
+  --reader-nav-gap: 1rem;
+  scroll-padding-top: 1rem;
+}
+html[data-reading] :is(#banner-wrapper, #banner-credit, #initial-loading-screen, #ambient-background,
+  .ambient-document-stars, .ambient-light-art, .top-gradient-highlight, #page-height-extend) {
+  display: none !important;
+}
+html[data-reading] body #top-row {
+  height: 4.5rem !important;
+  transition: none;
+}
+html[data-reading] #top-row ~ #main-panel-wrapper {
+  position: relative !important;
+  top: auto !important;
+  min-height: 0 !important;
+  padding-top: var(--reader-nav-gap);
+  transform: none !important;
+  transition: none !important;
+}
+html[data-reading] body #main-grid {
+  transform: none !important;
+}
+html[data-reading] #navbar .navbar-surface::before {
+  background: var(--card-bg) !important;
+  backdrop-filter: none;
+  border-radius: 0 0 var(--radius-large) var(--radius-large);
+}
+html[data-reading] body #navbar #display-setting,
+html[data-reading] body #navbar #nav-menu-panel {
+  background: var(--card-bg) !important;
+  backdrop-filter: none !important;
+}
+html[data-reading] #sidebar-sticky { top: 1rem !important; }
+html[data-reading] #content-wrapper { animation-delay: 0s; }
+@media (width < 768px) {
+  html[data-reading] { --reader-nav-gap: .65rem; }
+}
+
+/* Native links and rendered text stay available even if JavaScript is disabled. */
+html[data-reading="auto"] {
+  scrollbar-width: auto !important;
+}
+html[data-reading="auto"]::-webkit-scrollbar,
+html[data-reading="auto"] body::-webkit-scrollbar {
+  display: revert !important;
+  width: revert !important;
+  height: revert !important;
+  appearance: revert !important;
+}
+html[data-reading="auto"] :is(#page-scrollbar, #display-settings-switch, #nav-menu-switch, #nav-menu-panel,
+  .back-to-top-btn, #announcement button, [data-copy-rss], .copy-btn, .spoiler-trigger,
+  [data-index-toggle], [data-ai-summary-toggle], [data-sidebar-toc-toggle], .community-comments__actions,
+  .community-comments__list, [data-community-like], .password-input-group, .article-poll form,
+  .archive-search, .archive-category-bar, .project-filters, .friend-wall__actions,
+  [data-daily-read], [data-friend-feed], .mermaid-viewport, .expressive-code .copy,
+  .card-github.fetch-waiting :is(.gc-avatar, .gc-description, .gc-infobar)) {
+  display: none !important;
+}
+html[data-reading="auto"] div:has(> :is([data-blog-views], [data-site-visit-count])) { display: none !important; }
+html[data-reading="auto"] .static-menu summary { list-style: none; cursor: pointer; }
+html[data-reading="auto"] .static-menu summary::-webkit-details-marker { display: none; }
+html[data-reading="auto"] .static-menu nav { min-width: 10rem; }
+html[data-reading="auto"] #navbar .navbar-surface > .flex:has(> #nav-menu-switch) { margin-left: auto; }
+html[data-reading="auto"] a.card-github.fetch-waiting {
+  pointer-events: auto;
+  opacity: 1;
+}
+html[data-reading="auto"] .article-poll::after {
+  content: '启用 JavaScript 后可参与投票。';
+  font-size: .875rem;
+  color: var(--content-meta);
+}
+html[data-reading="auto"] .spoiler-static {
+  display: inline-flex !important;
+  align-items: center;
+  gap: .4rem;
+  cursor: pointer;
+  color: var(--btn-content);
+}
+html[data-reading="auto"] .article-spoiler > .spoiler-content {
+  display: none;
+  filter: none;
+  pointer-events: auto;
+  user-select: text;
+}
+html[data-reading="auto"] .spoiler-static:has(:checked) + .spoiler-content { display: revert; }
+html[data-reading="auto"] .toc-hide { opacity: 1; visibility: visible; pointer-events: auto; }

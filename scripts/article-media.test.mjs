@@ -24,18 +24,26 @@ test("standalone images get optional escaped text captions, inline images stay i
 		"p",
 	);
 });
-test("spoiler block with a list stays block and starts inert", () => {
+test("spoiler block has a native warning toggle and a single readable copy without scripts", () => {
 	const node = transform(
 		h("spoiler", { warning: "warning" }, [h("ul", [h("li", "secret")])]),
 	);
 	assert.equal(node.tagName, "div");
-	assert.equal(node.children[1].properties.inert, true);
+	const [trigger, label, content] = node.children;
+	assert.equal(trigger.tagName, "button");
+	assert.equal(label.tagName, "label");
+	assert.equal(label.children[0].properties.type, "checkbox");
+	assert.match(label.children[1].value, /warning/);
+	assert.equal(content.tagName, "div");
+	assert.equal(content.properties.inert, undefined);
+	assert.equal(content.children[0].tagName, "ul");
 	assert.equal(node.properties["data-warning"], "warning");
 });
 test("inline spoiler uses phrasing elements", () => {
 	const node = transform(h("spoiler-inline", "secret"));
 	assert.equal(node.tagName, "span");
-	assert.equal(node.children[1].tagName, "span");
+	assert.equal(node.children[1].tagName, "label");
+	assert.equal(node.children[2].tagName, "span");
 });
 test("audio is wrapped only once and never autoplays", () => {
 	const node = transform(h("audio", { src: "/audio/test.mp3", title: "test" }));

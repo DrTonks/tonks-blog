@@ -54,6 +54,7 @@ export function initializeArticle() {
 			content.setAttribute("aria-hidden", String(!visible));
 			trigger.setAttribute("aria-expanded", String(visible));
 		};
+		reveal(false);
 		const warning = spoiler.dataset.warning;
 		spoiler.addEventListener(
 			"click",

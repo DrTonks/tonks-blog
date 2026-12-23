@@ -67,12 +67,15 @@ export default function articleMedia() {
 						},
 						warning ? "剧透提醒 · 点击查看" : "隐藏内容 · 悬停或点击查看",
 					),
+					// A native control keeps one copy of the content usable without JS.
+					h("label", { className: ["spoiler-static"], hidden: true }, [
+						h("input", { type: "checkbox" }),
+						warning ? `${warning} 勾选查看` : "勾选查看隐藏内容",
+					]),
 					h(
 						inline ? "span" : "div",
 						{
 							className: ["spoiler-content"],
-							"aria-hidden": "true",
-							inert: true,
 						},
 						node.children,
 					),

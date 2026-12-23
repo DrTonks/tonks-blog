@@ -89,6 +89,21 @@ const processedLinks = Astro.props.links.map(
         </div>
     ))}
 </div>
+<noscript>
+    <details class="static-menu md:hidden">
+        <summary class="btn-plain rounded-lg h-11 w-11" aria-label="导航菜单">
+            <Icon name="material-symbols:menu-rounded" class="text-[1.25rem]" />
+        </summary>
+        <nav aria-label="站内导航" class="absolute right-3 top-full mt-2 rounded-xl bg-[var(--card-bg)] p-2 shadow-lg max-h-[70vh] overflow-y-auto">
+            {processedLinks.flatMap(link => link.children?.length ? link.children : [link]).map(item => (
+                <a class="flex items-center gap-2 rounded-lg py-2 px-4 font-medium" href={item.external ? item.url : url(item.url)}>
+                    {item.icon && <Icon name={item.icon} class="text-[1.1rem]" />}
+                    {item.name}
+                </a>
+            ))}
+        </nav>
+    </details>
+</noscript>
 
 <style>
     .mobile-submenu {

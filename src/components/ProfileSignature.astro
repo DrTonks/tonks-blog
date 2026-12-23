@@ -54,7 +54,7 @@ import { profileConfig } from '../config';
   import { delays } from '../assets/signature/timing.json';
   import { createProfileSignature } from '../utils/profile-signature';
 
-  if (!customElements.get('profile-signature')) {
+  if (!document.documentElement.hasAttribute('data-reading') && !customElements.get('profile-signature')) {
     customElements.define('profile-signature', createProfileSignature(delays));
   }
 </script>

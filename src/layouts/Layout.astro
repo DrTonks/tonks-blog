@@ -44,6 +44,7 @@ import "../styles/wallpaper-navbar-transparent.css";
 import "../styles/fancybox-custom.css";
 import "../styles/article.css";
 import "../styles/hanalei-font.css";
+import "../styles/reading-mode.css";
 import "../styles/mobile-transition-fix.css";
 import "../styles/mobile-post-list-fix.css";
 import "../styles/responsive-layout.css";
@@ -151,12 +152,24 @@ const bannerOffset =
 
 <!DOCTYPE html>
 <html lang={siteLang} class="bg-[var(--page-bg)] text-[14px] md:text-[16px]"
+	  data-reading="auto"
 	  data-overlayscrollbars-initialize
 	  data-accent-light={defaultLightAccent}
 	  data-accent-dark={defaultDarkAccent}
 	  style={`--page-width-max: ${PAGE_WIDTH}rem`}
 >
 	<head>
+		<meta charset="UTF-8" />
+		<!-- Without scripts the server-rendered page keeps the static reading layout.
+		     With scripts, resolve the preference before any decoration starts. -->
+		<script is:inline data-swup-ignore-script>
+			(() => {
+				let reading = false;
+				try { reading = localStorage.getItem("tonks-lite") === "1"; } catch {}
+				if (reading) document.documentElement.dataset.reading = "lite";
+				else delete document.documentElement.dataset.reading;
+			})();
+		</script>
 		<meta name="tonks-build" content={import.meta.env.PUBLIC_BUILD_ID} />
 		{gtmId && <script is:inline data-swup-ignore-script define:vars={{ gtmId }}>
 			if (!window.__tonksGtmStarted) {
@@ -176,7 +189,6 @@ const bannerOffset =
 		<link rel="describedby" type="text/plain" href="/llms.txt" />
 		{!isIndexable(Astro.url.href) && <meta name="robots" content="noindex, follow" />}
 
-		<meta charset="UTF-8" />
 		<meta name="description" content={description || pageTitle}>
 		{siteConfig.keywords && siteConfig.keywords.length > 0 && (
 			<meta name="keywords" content={siteConfig.keywords.join(', ')} />
@@ -325,7 +337,7 @@ const bannerOffset =
 
 		{siteConfig.font?.hanalei?.enable && (
 			<script is:inline>
-				if (!window.__hanaleiFontLoadScheduled) {
+				if (!document.documentElement.hasAttribute("data-reading") && !window.__hanaleiFontLoadScheduled) {
 					window.__hanaleiFontLoadScheduled = true;
 
 					const loadHanaleiFont = () => {
@@ -716,7 +728,7 @@ const bannerOffset =
 					
 					// 初始化樱花特效的函数
 					const setupSakura = () => {
-						if (sakuraConfig.enable && !window.sakuraInitialized) {
+						if (!document.documentElement.hasAttribute("data-reading") && sakuraConfig.enable && !window.sakuraInitialized) {
 							initSakura(sakuraConfig);
 							window.sakuraInitialized = true;
 						}
@@ -891,7 +903,8 @@ function disableAnimation() {
 }
 */
 
-const bannerEnabled = !!document.getElementById('banner-wrapper')
+const readingMode = document.documentElement.hasAttribute('data-reading')
+const bannerEnabled = !readingMode && !!document.getElementById('banner-wrapper')
 
 const BANNER_TEXT_EXIT_DURATION = 700
 
@@ -1021,7 +1034,7 @@ function activateDeferredBanner(wrapper: Element | null | undefined, priority: "
 }
 
 function showBanner() {
-	if (!siteConfig.banner.enable) return;
+	if (!bannerEnabled || !siteConfig.banner.enable) return;
 
 	requestAnimationFrame(() => {
 		const initializeBanner = () => {
@@ -1475,6 +1488,12 @@ const setup = () => {
 	function beginBannerTransition(visit: {to: {url: string}}, deferStickers = false) {
 		const bodyElement = document.querySelector('body')
 		const isHomePage = pathsEqual(new URL(visit.to.url, location.href).pathname, url('/'))
+		if (readingMode) {
+			bodyElement?.classList.toggle('is-home', isHomePage);
+			bodyElement?.classList.toggle('lg:is-home', isHomePage);
+			document.getElementById('navbar')?.setAttribute('data-is-home', String(isHomePage));
+			return;
+		}
 		const wasHomePage = bodyElement?.classList.contains('lg:is-home') ?? false
 		const isEnteringHome = isHomePage && !wasHomePage
 		const isLeavingHome = !isHomePage && wasHomePage
@@ -1663,7 +1682,7 @@ const setup = () => {
 		});
 
 		const changesHome = pathsEqual(new URL(visit.to.url, location.href).pathname, url('/')) !== document.body.classList.contains('is-home');
-		if (document.body.classList.contains('enable-banner') && innerWidth >= 1024 && (changesHome || bannerNavigation.prepared)) {
+		if (bannerEnabled && document.body.classList.contains('enable-banner') && innerWidth >= 1024 && (changesHome || bannerNavigation.prepared)) {
 			if (scrollAnchor) {
 				// Cross-page anchors need the incoming DOM to resolve their target.
 				pendingBannerVisit = visit;
@@ -1785,6 +1804,7 @@ function scrollFunction() {
 			}
 		}
 
+		if (readingMode && toc) toc.classList.remove('toc-hide');
 		if (bannerEnabled && toc) {
 			if (scrollTop > bannerHeight) {
 				toc.classList.remove('toc-hide')

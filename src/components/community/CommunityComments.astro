@@ -13,6 +13,7 @@ const { page } = Astro.props;
 
 <section class="community-comments card-base" data-community-comments={page} aria-labelledby={`comments-title-${page}`}>
 	<MessageBoardHeader page={page} titleId={`comments-title-${page}`} />
+	<noscript><p>启用 JavaScript 后可以查看和发表留言。</p></noscript>
 
 	<CommunityCommentForm />
 

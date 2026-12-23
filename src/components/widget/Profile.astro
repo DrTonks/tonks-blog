@@ -41,10 +41,17 @@ import ThemeAvatar from "./ThemeAvatar.astro";
 		</div>
 		<div class="flex gap-2 justify-center mb-1">
 			{profileConfig.links.map((item) => item.action === "copy-rss" ? (
-				<button type="button" data-copy-rss={new URL(item.url, Astro.site).href} aria-label="复制 RSS 订阅地址" title="复制 RSS 订阅地址" class="btn-regular rounded-lg h-10 w-10 active:scale-90">
-					<span class="rss-copy-icon" aria-hidden="true"><Icon name={item.icon} class="text-[1.5rem]" /></span>
-					<span class="rss-copied-icon" aria-hidden="true"><Icon name="material-symbols:check-rounded" class="text-[1.5rem]" /></span>
-				</button>
+				<>
+					<button type="button" data-copy-rss={new URL(item.url, Astro.site).href} aria-label="复制 RSS 订阅地址" title="复制 RSS 订阅地址" class="btn-regular rounded-lg h-10 w-10 active:scale-90">
+						<span class="rss-copy-icon" aria-hidden="true"><Icon name={item.icon} class="text-[1.5rem]" /></span>
+						<span class="rss-copied-icon" aria-hidden="true"><Icon name="material-symbols:check-rounded" class="text-[1.5rem]" /></span>
+					</button>
+					<noscript>
+						<a href={item.url} aria-label="RSS 订阅地址" title="RSS 订阅地址" class="btn-regular rounded-lg h-10 w-10">
+							<Icon name={item.icon} class="text-[1.5rem]" />
+						</a>
+					</noscript>
+				</>
 			) : (
 				<a {...profileLinkAttributes(item, Astro.site!)} aria-label={item.name} href={item.url} class:list={["btn-regular rounded-lg h-10 active:scale-90", profileConfig.links.length === 1 ? "gap-2 px-3 font-bold" : "w-10"]}>
 					<Icon name={item.icon} class="text-[1.5rem]" />

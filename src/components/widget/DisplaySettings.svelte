@@ -92,6 +92,19 @@ function handleThemeModeKeydown(mode: "light" | "dark", event: KeyboardEvent) {
 	applyThemeMode(mode, innerWidth / 2, innerHeight / 2);
 }
 
+const readingMode = document.documentElement.hasAttribute("data-reading");
+let readingSaveFailed = false;
+function toggleReadingMode() {
+	try {
+		if (readingMode) localStorage.removeItem("tonks-lite");
+		else localStorage.setItem("tonks-lite", "1");
+	} catch {
+		readingSaveFailed = true;
+		return;
+	}
+	// Rebuild observers and resource loaders only when opting back into the full UI.
+	window.location.reload();
+}
 onMount(() => {
 	const syncBannerCarousel = () => { bannerCarouselEnabled = getBannerCarouselEnabled(); };
 	window.addEventListener(BANNER_CAROUSEL_CHANGE, syncBannerCarousel);
@@ -133,6 +146,21 @@ onMount(() => {
 </script>
 
 <div id="display-setting" class="font-hanalei float-panel float-panel-closed absolute transition-all w-80 right-4 px-4 py-4">
+	<button type="button" role="switch" aria-checked={readingMode} aria-label="极简阅读"
+		on:click={toggleReadingMode}
+		class="wave-setting-row flex min-h-11 w-full items-center justify-between rounded-xl px-3 py-2 text-left text-[var(--primary)] transition-colors hover:bg-[var(--btn-plain-bg-hover)]">
+		<span class="flex items-center gap-2 font-medium">
+			<svg aria-hidden="true" width="1.25rem" height="1.25rem" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
+				<path d="M12 6q-4-3-10-1v14q6-2 10 1 4-3 10-1V5Q16 3 12 6v14" />
+			</svg>
+			极简阅读
+		</span>
+		<span class:enabled={readingMode} class="wave-switch" aria-hidden="true"><span></span></span>
+	</button>
+	{#if readingSaveFailed}
+		<p role="status" class="px-3 py-1 text-sm">无法保存阅读偏好，请允许本站使用本地存储。</p>
+	{/if}
+	<div class="my-3 h-px bg-black/10 dark:bg-white/10"></div>
     {#if !siteConfig.themeColor.fixed}
     <div class="mb-3 flex flex-row items-center justify-between gap-2">
         <div class="relative ml-3 flex gap-2 text-lg font-bold text-neutral-900 transition dark:text-neutral-100
@@ -235,6 +263,7 @@ onMount(() => {
 		<Icon icon={icons.wallpaperOutlineRounded} class="text-[1.15rem]"></Icon>
 		显示效果
 	</div>
+	{#if !readingMode}
 	{#if siteConfig.banner.enable && siteConfig.banner.carousel?.enable}
 	<button
 		type="button"
@@ -286,6 +315,7 @@ onMount(() => {
 		</span>
 		<span class:enabled={avatarParticlesEnabled && avatarSupported && !avatarMobile && !avatarReducedMotion} class="wave-switch" aria-hidden="true"><span></span></span>
 	</button>
+	{/if}
     {#if siteConfig.postListLayout.allowSwitch}
     <button type="button" role="switch" aria-checked={gridEnabled} aria-label="首页网格状布局" on:click={toggleGrid}
       class="wave-setting-row flex min-h-11 w-full items-center justify-between rounded-xl px-3 py-2 text-left text-[var(--primary)] transition-colors hover:bg-[var(--btn-plain-bg-hover)]">

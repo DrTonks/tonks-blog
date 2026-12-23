@@ -115,7 +115,7 @@
 		}, { passive: true });
 	}
 
-	initAmbientPointer();
+	if (!document.documentElement.hasAttribute("data-reading")) initAmbientPointer();
 </script>
 
 <style>

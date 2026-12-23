@@ -88,7 +88,7 @@ const stickers = homeStickerDefinitions.map((sticker) => {
 	// Swup 的 ScriptsPlugin 可能在每次路由后再次执行这段脚本。
 	// 贴纸层位于持久的 banner 外壳中，同一个节点必须复用原控制器，
 	// 否则清理旧控制器会把正在进行的揭下/淡出动画直接截断。
-	if (layer && runtime.__tonksHomeStickerLayer !== layer) {
+	if (layer && !document.documentElement.hasAttribute("data-reading") && runtime.__tonksHomeStickerLayer !== layer) {
 		runtime.__tonksHomeStickerCleanup?.();
 		runtime.__tonksHomeStickerLayer = layer;
 		const cards = Array.from(layer.querySelectorAll<HTMLElement>("[data-home-sticker]"));

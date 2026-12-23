@@ -48,7 +48,8 @@ export function setAvatarParticlesEnabled(enabled: boolean): void {
 }
 
 export function canUseAvatarParticles(): boolean {
-	return getAvatarParticlesEnabled() &&
+	return !document.documentElement.hasAttribute("data-reading") &&
+		getAvatarParticlesEnabled() &&
 		!window.matchMedia(AVATAR_MOBILE_QUERY).matches &&
 		!window.matchMedia(REDUCED_MOTION_QUERY).matches &&
 		isAvatarParticlesSupported();

@@ -244,7 +244,8 @@ if (useSurroundLayout) {
             style={useSurroundLayout && !isMiddlePhoto ? surroundStyles.get(photo.id) : undefined}
           >
             <a 
-              href="javascript:void(0)"
+              href={optimizedImage(photo.src, 'display')}
+              data-no-swup
               data-src={optimizedImage(photo.src, 'display')}
               data-fancybox="gallery"
               data-caption={photo.title || photo.alt}
@@ -269,6 +270,7 @@ if (useSurroundLayout) {
 <script>
   // 确保Fancybox正确处理相册图片
   document.addEventListener('DOMContentLoaded', () => {
+    if (document.documentElement.hasAttribute("data-reading")) return;
     console.log('=== 相册页面加载完成 ===');
     
     // 检查页面中的图片元素

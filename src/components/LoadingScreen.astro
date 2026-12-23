@@ -99,6 +99,11 @@ const preloadBannerCarousel = Boolean(siteConfig.banner.carousel?.enable);
 		const COLS = 18;
 		const TOTAL = ROWS * COLS;
 		const root = document.getElementById("initial-loading-screen");
+		if (document.documentElement.hasAttribute("data-reading")) {
+			root?.remove();
+			window.dispatchEvent(new CustomEvent("tonks:initial-loader:done"));
+			return;
+		}
 		const svg = document.getElementById("initial-loading-grid");
 		if (!root || !svg) return;
 

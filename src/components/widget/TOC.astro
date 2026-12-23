@@ -1,7 +1,6 @@
 ---
 import type { MarkdownHeading } from "astro";
 import { siteConfig } from "../../config";
-import { url } from "../../utils/url-utils";
 
 interface Props {
 	class?: string;
@@ -18,9 +17,6 @@ for (const heading of headings) {
 
 const className = Astro.props.class;
 const tocId = Astro.props.id ?? "toc";
-// 修复路由判断逻辑，确保在文章页面能正确显示TOC
-const isPostsRoute =
-	Astro.url.pathname.includes("/posts/") || headings.length > 0;
 
 const removeTailingHash = (text: string) => {
 	let lastIndexOfHash = text.lastIndexOf("#");
@@ -31,12 +27,17 @@ const removeTailingHash = (text: string) => {
 	return text.substring(0, lastIndexOfHash);
 };
 
-let heading1Count = 1;
-
 const maxLevel = siteConfig.toc.depth;
 ---
 <table-of-contents class:list={[className, "group", "toc-list", "table-of-contents"]} id={tocId}>
-    <!-- TOC内容将由JavaScript动态生成 -->
+    <noscript>
+        {headings.filter(heading => heading.depth < minDepth + maxLevel).map(heading => (
+            <a href={`#${heading.slug}`} class="block py-1 text-sm hover:text-[var(--primary)]"
+                style={{paddingInlineStart: `${heading.depth - minDepth}rem`}}>
+                {removeTailingHash(heading.text)}
+            </a>
+        ))}
+    </noscript>
 </table-of-contents>
 
 <script>

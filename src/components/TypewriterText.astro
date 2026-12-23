@@ -17,7 +17,7 @@ const {
 const textData = Array.isArray(text) ? JSON.stringify(text) : text;
 ---
 
-<span class={`typewriter ${className}`} data-text={textData} data-speed={speed} data-delete-speed={deleteSpeed} data-pause-time={pauseTime}></span>
+<span class={`typewriter ${className}`} data-text={textData} data-speed={speed} data-delete-speed={deleteSpeed} data-pause-time={pauseTime}><span class="typewriter-static">{Array.isArray(text) ? text[0] : text}</span></span>
 
 <script>
 class TypewriterEffect {
@@ -119,24 +119,19 @@ class TypewriterEffect {
     }
 }
 
-// 初始化所有打字机效果
-document.addEventListener('DOMContentLoaded', () => {
+function initializeTypewriters() {
+    if (document.documentElement.hasAttribute('data-reading')) return;
     const typewriterElements = document.querySelectorAll('.typewriter');
     typewriterElements.forEach((element) => {
         new TypewriterEffect(element as HTMLElement);
     });
-});
-
-// 支持页面切换时重新初始化
-document.addEventListener('swup:contentReplaced', () => {
-    const typewriterElements = document.querySelectorAll('.typewriter');
-    typewriterElements.forEach((element) => {
-        new TypewriterEffect(element as HTMLElement);
-    });
-});
+}
+document.addEventListener('DOMContentLoaded', initializeTypewriters);
+document.addEventListener('swup:contentReplaced', initializeTypewriters);
 </script>
 
 <style>
+:global(html:not([data-reading])) .typewriter-static { display: none; }
 .typewriter {
     position: relative;
     min-height: 1.5em; /* 确保即使没有文字也保持最小高度 */
