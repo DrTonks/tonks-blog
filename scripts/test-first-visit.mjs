@@ -6,10 +6,12 @@ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE_PATH
   ? pathToFileURL(process.env.PLAYWRIGHT_MODULE_PATH).href : 'playwright');
 const origin = process.argv[2] || 'http://127.0.0.1:4321';
 assert.ok(['127.0.0.1','localhost'].includes(new URL(origin).hostname));
-const browser = await chromium.launch({ channel: 'msedge', headless: true, args:['--enable-unsafe-swiftshader'] });
+// Make the real playback path deterministic. Denials below are scoped to the greeting.
+const browser = await chromium.launch({ channel: 'msedge', headless: true,
+  args:['--enable-unsafe-swiftshader','--autoplay-policy=no-user-gesture-required'] });
 async function visit(mode, viewport = { width: 1366, height: 768 }) {
   const ctx = await browser.newContext({ viewport, javaScriptEnabled: mode !== 'nojs',
-    reducedMotion: mode === 'still' ? 'reduce' : 'no-preference' });
+    reducedMotion: ['still','blocked','missing','reblocked'].includes(mode) ? 'reduce' : 'no-preference' });
   const p = await ctx.newPage();
   const requested = [];
   const errors = [];
@@ -29,7 +31,20 @@ async function visit(mode, viewport = { width: 1366, height: 768 }) {
     if (mode === 'old') localStorage.setItem('welcome_shown_version','0.0');
     if (mode === 'old') localStorage.setItem('tonks_community_identity','a'.repeat(32));
     const AudioClass = window.Audio;
-    window.Audio = class extends AudioClass { constructor(...args) { super(...args); window.testClip = this; } };
+    window.testStarts = [];
+    window.Audio = class extends AudioClass {
+      constructor(...args) { super(...args); window.testClip = this; }
+      play() {
+        const clip = this.src && new URL(this.src).pathname.match(/\/(hello|declined)(?:\.[^/]+)?\.mp3$/)?.[1];
+        if (clip) window.testStarts.push(clip);
+        if (clip === 'hello' && ((mode === 'blocked' && window.testStarts.length === 1) ||
+          (mode === 'reblocked' && window.testStarts.length === 2)))
+          return Promise.reject(new DOMException('Gesture required','NotAllowedError'));
+        if (clip === 'hello' && mode === 'missing')
+          return Promise.reject(new DOMException('Missing file','NotSupportedError'));
+        return super.play();
+      }
+    };
   }, {mode, version:noticeVersion});
   await p.goto(origin, { waitUntil: 'domcontentloaded', timeout: 60000 });
   const dialog = p.locator('dialog.blog-welcome[open]');
@@ -69,8 +84,57 @@ try {
     await end();
   }
   {
+    const {p,dialog,choice,end} = await visit('blocked');
+    const hint = dialog.locator('.bw-voice-hint');
+    await hint.waitFor();
+    assert.match(await hint.innerText(),/名字右侧的扬声器/);
+    assert.equal(await p.evaluate(() => window.testClip.currentTime),0);
+    await dialog.locator('.bw-voice').click();
+    await p.waitForFunction(() => window.testClip.currentTime > .2);
+    assert.equal(await hint.isVisible(),false);
+    await dialog.locator('.bw-voice').click();
+    assert.equal(await p.evaluate(() => window.testClip.paused),true);
+    assert.equal(await hint.isVisible(),false);
+    await choice('拒绝').click();
+    await dialog.waitFor({state:'hidden'});
+    assert.deepEqual(await p.evaluate(() => window.testStarts),['hello','hello']);
+    await end();
+  }
+  {
+    const {p,dialog,choice,end} = await visit('blocked');
+    const hint = dialog.locator('.bw-voice-hint');
+    await hint.waitFor();
+    await choice('拒绝').click();
+    assert.equal(await hint.isVisible(),false);
+    assert.equal(await p.evaluate(() => window.testClip.paused),true);
+    await dialog.waitFor({state:'hidden'});
+    assert.deepEqual(await p.evaluate(() => window.testStarts),['hello']);
+    await end();
+  }
+  {
+    const {p,dialog,choice,end} = await visit('reblocked');
+    await dialog.waitFor();
+    await p.waitForFunction(() => window.testClip.currentTime > .2);
+    await dialog.locator('.bw-voice').click();
+    await dialog.locator('.bw-voice').click();
+    assert.deepEqual(await p.evaluate(() => window.testStarts),['hello','hello']);
+    assert.equal(await dialog.locator('.bw-voice-hint').isVisible(),false);
+    await choice('我知道了').click();
+    await end();
+  }
+  {
+    const {p,dialog,choice,end} = await visit('missing');
+    await dialog.waitFor();
+    await p.waitForFunction(() => window.testStarts.length > 0);
+    assert.equal(await dialog.locator('.bw-voice-hint').isVisible(),false);
+    await choice('我知道了').click();
+    await end();
+  }
+  {
     const {ctx,p,dialog,requested,choice,end} = await visit('new');
     await dialog.waitFor();
+    await p.waitForFunction(() => window.testClip.currentTime > .2);
+    assert.equal(await dialog.locator('.bw-voice-hint').isVisible(),false);
     const canvas = p.locator('.bw-ready:not(.bw-still) canvas');
     await canvas.waitFor({timeout:10000});
     assert.ok(await canvas.evaluate(c => c.height > 300 && !c.getContext('webgl').isContextLost()));
@@ -78,6 +142,7 @@ try {
     assert.ok(!requested.some(x => /declined.*\.mp3$/.test(x)));
     await choice('拒绝').click();
     await p.waitForFunction(() => window.testClip.currentTime > .3);
+    assert.equal(await dialog.locator('.bw-voice-hint').isVisible(),false);
     await p.locator('.bw-voice').click();
     await p.waitForTimeout(160);
     await p.locator('.bw-voice').click();
@@ -105,5 +170,5 @@ try {
     await p.locator('dialog.blog-welcome').waitFor({state:'detached'});
     await end();
   }
-  console.log('Welcome actor, fallback, consent, decline audio, minimal, no JS, compact and returning readers passed.');
+  console.log('Welcome actor, fallback, consent, autoplay hints, decline audio, minimal, no JS, compact and returning readers passed.');
 } finally { await browser.close(); }

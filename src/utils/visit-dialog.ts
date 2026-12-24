@@ -29,6 +29,7 @@ export function showNotice(preview: boolean, seenElsewhere: () => Promise<boolea
 					</button>
 				</div>
 				<p id="bw-text" aria-live="polite"></p>
+				<small class="bw-voice-hint" role="status"></small>
 				<footer>
 					<div class="bw-info">
 						<a href="https://tonks.top/" target="_blank" rel="noopener" data-no-swup>逛逛个人网站
@@ -45,6 +46,7 @@ export function showNotice(preview: boolean, seenElsewhere: () => Promise<boolea
 	css.textContent = styles;
 	dialog.prepend(css);
 	const voice = ref<HTMLButtonElement>(".bw-voice");
+	const voiceHint = ref(".bw-voice-hint");
 	const choices = ref(".bw-choices");
 	const text = ref("#bw-text");
 	const audio = new Audio();
@@ -56,6 +58,7 @@ export function showNotice(preview: boolean, seenElsewhere: () => Promise<boolea
 	let closing = false;
 	let refused = false;
 	let muted = false;
+	let greetingPlayed = false;
 	let request = 0;
 	let paused = false;
 	const motion = matchMedia("(prefers-reduced-motion: reduce)");
@@ -137,7 +140,10 @@ export function showNotice(preview: boolean, seenElsewhere: () => Promise<boolea
 	for (const query of [motion, compact]) query.addEventListener("change", refreshFigure, { signal });
 	document.addEventListener("visibilitychange", refreshFigure, { signal });
 	signal.addEventListener("abort", stopActor, { once: true });
-	const label = (playing: boolean) => {
+	const label = (playing: boolean, blocked = false) => {
+		voiceHint.textContent = blocked && !refused && !greetingPlayed
+			? "点击名字右侧的扬声器，即可播放语音"
+			: "";
 		voice.title = "AI 合成语音 · " + (playing ? "点击静音" : "点击播放");
 		voice.setAttribute("aria-label", voice.title);
 		voice.setAttribute("aria-pressed", String(playing));
@@ -198,9 +204,11 @@ export function showNotice(preview: boolean, seenElsewhere: () => Promise<boolea
 		}
 		if (audio.getAttribute("src") !== clip) audio.src = clip;
 		label(true);
-		void audio.play().catch(() => {
+		void audio.play().then(() => {
+			if (!refused) greetingPlayed = true;
+		}).catch((error) => {
 			if (request !== key || closing) return;
-			label(false);
+			label(false, error?.name === "NotAllowedError");
 			// Autoplay may need a click. Keep both consent choices usable.
 			if (refused) {
 				clearTimeout(closeTimer);
@@ -221,8 +229,13 @@ export function showNotice(preview: boolean, seenElsewhere: () => Promise<boolea
 		ref("footer").inert = true;
 		ref(".bw-paper").focus({ preventScroll: true });
 		clip = declined;
-		if (muted) closeTimer = window.setTimeout(dismiss, 1900);
-		else play();
+		// A click on the consent controls shouldn't unlock previously unheard audio.
+		if (muted || !greetingPlayed) {
+			request++;
+			audio.pause();
+			label(false);
+			closeTimer = window.setTimeout(dismiss, 1900);
+		} else play();
 	}
 	audio.addEventListener("ended", () => {
 		label(false);

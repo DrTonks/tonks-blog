@@ -126,7 +126,7 @@ html:has(.blog-welcome[open]) { overflow: hidden; }
 	line-height: 1.7;
 	white-space: pre-line;
 	min-height: 3.4em;
-	margin: 0 0 17px;
+	margin: 0;
 }
 .blog-welcome footer, .blog-welcome .bw-info, .blog-welcome .bw-choices {
 	display: flex;
@@ -146,6 +146,14 @@ html:has(.blog-welcome[open]) { overflow: hidden; }
 }
 .blog-welcome a:hover { text-decoration: underline; }
 .blog-welcome small { font-size: 12px; line-height: 1.45; color: var(--bw-muted); }
+/* Use the gap above the footer so unlocking audio never moves the choices. */
+.blog-welcome .bw-voice-hint {
+	display: block;
+	min-height: 17px;
+	line-height: 17px;
+	color: var(--bw-link);
+}
+.blog-welcome .bw-voice-hint:empty { visibility: hidden; }
 .blog-welcome .bw-choices button {
 	min-width: 92px;
 	padding: 6px 18px;
@@ -162,7 +170,7 @@ html:has(.blog-welcome[open]) { overflow: hidden; }
 	.blog-welcome .bw-stage { width: 92vw; padding-bottom: max(4dvh, env(safe-area-inset-bottom)); }
 	.blog-welcome .bw-paper { padding: 32px 22px 16px; }
 	.blog-welcome .bw-portrait { right: -3vw; height: min(84dvh, 110vw); bottom: 0; }
-	.blog-welcome #bw-text { font-size: 17px; margin-bottom: 14px; }
+	.blog-welcome #bw-text { font-size: 17px; }
 	.blog-welcome footer { flex-wrap: wrap; }
 	.blog-welcome .bw-choices { margin-left: auto; }
 }
@@ -175,7 +183,7 @@ html:has(.blog-welcome[open]) { overflow: hidden; }
 @media (max-height: 490px) {
 	.blog-welcome .bw-stage { padding-bottom: 12px; }
 	.blog-welcome .bw-paper { padding: 25px 18px 10px; }
-	.blog-welcome #bw-text { margin-bottom: 8px; font-size: 16px; line-height: 1.5; }
+	.blog-welcome #bw-text { font-size: 16px; line-height: 1.5; }
 }
 @media (max-height: 380px), (max-width: 550px) and (max-height: 640px) {
 	dialog.blog-welcome { overflow: auto; }
