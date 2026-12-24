@@ -237,5 +237,13 @@
 		"generatedAt": "2026-12-12T10:19:22.839Z",
 		"promptVersion": "1",
 		"contentHash": "3abb3fe29fecef7fc4236b550d5924c175c8cab2fa9b728ef9c89cacbd5826c4"
+	},
+	"kaifa06/tonks-home-nichika-call": {
+		"summary": "作者开发了日花花的AI视频通话：CSS手机与Teleport共享桌宠画布，文字和通话共用对话逻辑，Fish Audio负责识别与合成，DeepSeek生成回复、翻译和表情。系统在打断后按实际听过的内容修正记忆；作者坦言全双工仍是难点，通话烧钱，静音计时等细节待调整。",
+		"model": "deepseek-flash",
+		"requestedModel": "deepseek-flash",
+		"generatedAt": "2026-12-24T10:07:55.111Z",
+		"promptVersion": "1",
+		"contentHash": "daf4cd0842d8c3374634340e531907abf2427709fddd729fa18fdbb8f479886e"
 	}
 }
