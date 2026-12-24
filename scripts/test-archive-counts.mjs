@@ -1,4 +1,5 @@
 // Real browser regression. All API requests are mocked; no production writes.
+import { asReturningReader } from './visited-browser.mjs';
 import assert from 'node:assert/strict';
 import {pathToFileURL} from 'node:url';
 const {chromium}=await import(process.env.PLAYWRIGHT_MODULE_PATH?pathToFileURL(process.env.PLAYWRIGHT_MODULE_PATH).href:'playwright');
@@ -6,9 +7,19 @@ const origin=process.env.ARCHIVE_TEST_BASE_URL||'http://127.0.0.1:4333';
 const browser=await chromium.launch({channel:'msedge',headless:true});
 try {
   const page=await browser.newPage({viewport:{width:1360,height:1000}});
+  await asReturningReader(page);
   const errors=[];page.on('pageerror',error=>errors.push(error.message));
   let countedId;const requests=new Map();
   await page.route('**/api/**',async route=>{
+    if(new URL(route.request().url()).pathname.endsWith('/articles/comment-counts')){
+      const {articleIds}=route.request().postDataJSON();
+      countedId??=articleIds[0];
+      const counts=Object.fromEntries(articleIds.map(id=>{
+        requests.set(id,(requests.get(id)||0)+1);
+        return [id,id===countedId?3:0];
+      }));
+      return route.fulfill({json:{success:true,counts}});
+    }
     const match=new URL(route.request().url()).pathname.match(/\/articles\/([^/]+)\/comments$/);
     if(match){
       countedId??=match[1];requests.set(match[1],(requests.get(match[1])||0)+1);

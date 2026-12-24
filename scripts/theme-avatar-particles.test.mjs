@@ -58,7 +58,7 @@ function setup({ stored, mobile = false, touchOnly = false, reduced = false, gpu
   const localStorage = { getItem: key => entries.get(key) ?? null, setItem: (key, value) => entries.set(key, value) };
   const classes = new Set(dark ? ['dark'] : []);
   const animations = [];
-  const root = { dataset: { theme: dark ? 'github-dark' : 'github-light' }, classList: {
+  const root = { dataset: { theme: dark ? 'github-dark' : 'github-light' }, hasAttribute: () => false, classList: {
     contains: key => classes.has(key), add: key => classes.add(key), remove: key => classes.delete(key),
     toggle(key, enabled) { enabled ? classes.add(key) : classes.delete(key); },
   }, animate(keyframes, options) {
@@ -316,7 +316,7 @@ test('equal resolved themes persist manual/system choices without VT, particles,
     for (const next of ['system', mode, 'system']) {
       assert.equal(env.setThemeFromPoint(next, 5, 5), true);
       assert.equal(env.entries.get('theme'), next);
-      assert.match(env.document.cookie, new RegExp(`tonks_theme=${next};`));
+      assert.equal(env.document.cookie, '', 'a local theme change is not consent to share it');
       assert.equal(env.transition, undefined);
       assert.equal(env.frames.size, 0);
       assert.equal(env.animations.length, 0);

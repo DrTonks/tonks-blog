@@ -2,6 +2,7 @@
 // external requests are isolated. The 85% gate ceiling is a timing smoke check.
 import {pathToFileURL} from 'node:url';
 const {chromium}=await import(process.env.PLAYWRIGHT_MODULE_PATH ? pathToFileURL(process.env.PLAYWRIGHT_MODULE_PATH).href : 'playwright');
+import { asReturningReader } from './visited-browser.mjs';
 import assert from 'node:assert/strict';
 
 const origin=process.argv[2] || 'http://127.0.0.1:4339';
@@ -11,6 +12,7 @@ const click=async(p,href)=>p.evaluate(href=>{const a=document.createElement('a')
 const settle=async p=>{await p.waitForTimeout(1500);assert.equal(await p.evaluate(()=>document.body.dataset.bannerNavigation),undefined);};
 try {
  const context=await browser.newContext({viewport:{width:1536,height:864}});
+ await asReturningReader(context);
  await context.route('**/*',r=>new URL(r.request().url()).origin===origin&&!new URL(r.request().url()).pathname.startsWith('/api/')?r.continue():r.abort());
  const p=await context.newPage();const errors=[];p.on('pageerror',e=>errors.push(e.message));
  for(const start of ['top','bottom']){

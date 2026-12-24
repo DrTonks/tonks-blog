@@ -87,6 +87,7 @@ try {
   await page.locator('[data-community-comments]').evaluate(el=>el.remove());
   await page.locator('.community-image-preview').waitFor({state:'detached'});
   await page.evaluate(()=>{const loader=document.createElement('div');loader.id='initial-loading-screen';document.body.append(loader);});
+  await page.evaluate(()=>{window.__tonksAllowsSharing=()=>true;});
   await page.addScriptTag({url:origin+'/clarity.js'});
   await page.waitForFunction(()=>typeof window.clarity==='function');
   await page.evaluate(()=>window.clarity('event','local-regression'));

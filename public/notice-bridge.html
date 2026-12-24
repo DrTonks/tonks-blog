@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex, nofollow">
+  <title>公告状态</title>
+</head>
+<body>
+<script>
+  // Expose only whether the peer's current notice has been seen.
+  const peers = {
+    'https://tonks.top': 'https://blog.tonks.top',
+    'https://blog.tonks.top': 'https://tonks.top',
+    'http://localhost:4401': 'http://localhost:4321',
+    'http://localhost:5173': 'http://localhost:4321',
+    'http://localhost:4321': ['http://localhost:4401', 'http://localhost:5173'],
+    'http://127.0.0.1:4401': 'http://127.0.0.1:4321',
+    'http://127.0.0.1:5173': 'http://127.0.0.1:4321',
+    'http://127.0.0.1:4321': ['http://127.0.0.1:4401', 'http://127.0.0.1:5173']
+  }
+  const allowed = [peers[location.origin]].flat()
+  if (parent !== window && parent === top) {
+    addEventListener('message', event => {
+      if (!allowed.includes(event.origin) || event.source !== parent || event.data?.type !== 'tonks:notice:check') return
+      const version = event.data.version
+      if (typeof version !== 'string' || !version || version.length > 64) return
+      let seen = false
+      try { seen = localStorage.getItem('welcome_shown_version') === version } catch {}
+      parent.postMessage({ type: 'tonks:notice:seen', seen }, event.origin)
+    })
+  }
+</script>
+</body>
+</html>

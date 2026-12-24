@@ -1,3 +1,5 @@
+import { allowsSharing } from "./site-consent";
+
 const COMMUNITY_IDENTITY_KEY = "tonks_community_identity";
 const COMMUNITY_PROFILE_KEY = "tonks_community_profile";
 const LEGACY_PROFILE_KEYS = ["sleepy-blog-comment-profile"] as const;
@@ -22,6 +24,7 @@ function sharedCookieAttributes(maxAge = 31536000): string[] {
 }
 
 function readNamedCookie(name: string): string {
+	if (!allowsSharing()) return "";
 	const prefix = `${name}=`;
 	const entry = document.cookie
 		.split("; ")
@@ -40,6 +43,7 @@ function readCookie(): string {
 }
 
 function writeCookie(token: string): void {
+	if (!allowsSharing()) return;
 	// biome-ignore lint/suspicious/noDocumentCookie: this opaque token intentionally spans tonks.top subdomains.
 	document.cookie = `${COMMUNITY_IDENTITY_KEY}=${encodeURIComponent(token)}; ${sharedCookieAttributes().join("; ")}`;
 }
@@ -74,6 +78,7 @@ function parseProfile(raw: string): CommunityProfile | null {
 }
 
 function writeProfileCookie(profile: CommunityProfile | null): void {
+	if (!allowsSharing()) return;
 	const value = profile ? JSON.stringify(profile) : "";
 	// biome-ignore lint/suspicious/noDocumentCookie: this remembered visitor profile intentionally spans the two first-party tonks.top sites.
 	document.cookie = `${COMMUNITY_PROFILE_KEY}=${encodeURIComponent(value)}; ${sharedCookieAttributes(profile ? 31536000 : 0).join("; ")}`;

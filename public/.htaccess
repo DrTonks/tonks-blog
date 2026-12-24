@@ -3,9 +3,14 @@
 # Compression additionally uses mod_deflate and mod_filter.
 AddType text/markdown .md
 AddType text/plain .txt
+AddType text/plain .atlas
 <IfModule mod_headers.c>
   Header always set X-Content-Type-Options "nosniff"
   Header always set X-Frame-Options "DENY"
+  <Files "notice-bridge.html">
+    Header always unset X-Frame-Options
+    Header always set Content-Security-Policy "frame-ancestors https://tonks.top"
+  </Files>
   Header always set X-XSS-Protection "1; mode=block"
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
 
@@ -31,6 +36,10 @@ AddType text/plain .txt
   # Wallpapers keep stable names, so replacements must revalidate immediately.
   SetEnvIf Request_URI "^/assets/(?:desktop-banner|mobile-banner)/" cache_banner_revalidate=1
   Header set Cache-Control "no-cache" env=cache_banner_revalidate
+
+  # The rig, atlas, texture and runtime are updated as a single set.
+  SetEnvIf Request_URI "^/assets/welcome/" cache_welcome_revalidate=1
+  Header set Cache-Control "no-cache" env=cache_welcome_revalidate
 
   SetEnvIf Request_URI "^/pagefind/" cache_pagefind_revalidate=1
   Header set Cache-Control "no-cache" env=cache_pagefind_revalidate

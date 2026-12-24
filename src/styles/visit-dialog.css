@@ -1,0 +1,191 @@
+/* The first-visit dialog owns the canvas and its fallback. */
+dialog.blog-welcome {
+	--bw-ink: #23354d;
+	--bw-paper: rgb(252 254 255 / .96);
+	--bw-accent: #246fa8;
+	--bw-link: #1d629a;
+	--bw-light: #80e0fa;
+	--bw-muted: #536579;
+	position: fixed;
+	inset: 0;
+	width: 100%;
+	height: 100dvh;
+	max-width: none;
+	max-height: none;
+	margin: 0;
+	background: transparent;
+	border: 0;
+	padding: 0;
+	overflow: hidden;
+	color: var(--bw-ink);
+	text-align: left;
+}
+.dark dialog.blog-welcome {
+	--bw-ink: #f5f3fa;
+	--bw-paper: rgb(26 32 48 / .96);
+	--bw-accent: #945024;
+	--bw-link: #ffd076;
+	--bw-light: #ffd87d;
+	--bw-muted: #b5bece;
+}
+html:has(.blog-welcome[open]) { overflow: hidden; }
+.blog-welcome::backdrop {
+	background: linear-gradient(180deg, #28334a29, #1a284b50);
+	backdrop-filter: blur(7px);
+	animation: bw-fade .32s ease-out both;
+}
+.dark .blog-welcome::backdrop { background: linear-gradient(180deg, #1115255c, #0b101d99); }
+.blog-welcome[open] { animation: bw-fade .28s ease-out both; }
+.blog-welcome.bw-leaving, .blog-welcome.bw-leaving::backdrop { animation: bw-out .22s ease-in forwards; }
+.blog-welcome .bw-stage {
+	width: min(82vw, 1010px);
+	height: 100%;
+	margin: auto;
+	position: relative;
+	display: flex;
+	align-items: end;
+	padding-bottom: clamp(24px, 6dvh, 80px);
+}
+.blog-welcome .bw-portrait {
+	position: absolute;
+	right: -7vw;
+	height: min(86dvh, 78vw);
+	aspect-ratio: .68;
+	max-width: none;
+	bottom: -5dvh;
+	pointer-events: none;
+	user-select: none;
+	visibility: hidden;
+}
+.blog-welcome .bw-ready {
+	visibility: visible;
+	animation: bw-enter .62s cubic-bezier(.19,.75,.14,1) both;
+}
+.blog-welcome .bw-portrait canvas { display: block; width: 100%; height: 100%; }
+.blog-welcome .bw-still { background: var(--bw-picture) center bottom / contain no-repeat; }
+.blog-welcome .bw-still canvas { visibility: hidden; }
+.blog-welcome .bw-paper {
+	position: relative;
+	width: 100%;
+	padding: 40px clamp(28px,3.3vw,58px) 16px;
+	color: var(--bw-ink);
+	background: var(--bw-paper);
+	border-radius: 13px 13px 26px 13px;
+	box-shadow: 0 9px 45px #11243f30, inset 0 0 0 1px #ffffff2e;
+	animation: bw-paper .42s cubic-bezier(.19,.75,.14,1) both;
+	outline: none;
+}
+.blog-welcome .bw-paper::before {
+	content: "";
+	position: absolute;
+	inset: 0 0 auto;
+	height: 4px;
+	border-radius: 13px;
+	background: linear-gradient(90deg, var(--bw-light) 6%, var(--bw-accent) 20%, transparent 68%);
+}
+.blog-welcome .bw-ribbon {
+	position: absolute;
+	left: clamp(24px,3vw,50px);
+	top: -19px;
+	display: flex;
+	align-items: center;
+	height: 38px;
+	padding: 0 48px 0 24px;
+	line-height: 24px;
+	font-size: 18px;
+	font-weight: 700;
+	letter-spacing: .075em;
+	color: white;
+	background: linear-gradient(110deg, var(--bw-accent) 65%, color-mix(in srgb,var(--bw-accent),var(--bw-light) 53%));
+	clip-path: polygon(0 0,100% 0,calc(100% - 20px) 100%,0 100%);
+	border-radius: 7px 0 0 7px;
+}
+.blog-welcome .bw-ribbon::after {
+	content: "";
+	position: absolute;
+	inset: 0 22px 0 auto;
+	width: 3px;
+	transform: skew(-28deg);
+	background: #ffffff85;
+	box-shadow: -6px 0 #ffffff40;
+}
+.blog-welcome .bw-voice {
+	display: grid;
+	place-items: center;
+	margin-left: 8px;
+	width: 30px;
+	height: 30px;
+	border-radius: 50%;
+	color: inherit;
+}
+.blog-welcome .bw-voice:is(:hover, :focus-visible) { background: #fff3; outline-color: white; }
+.blog-welcome .bw-voice[aria-pressed=true] .bw-off,
+.blog-welcome .bw-voice[aria-pressed=false] .bw-on { display: none; }
+.blog-welcome #bw-text {
+	font-size: clamp(18px, 1.46vw, 22px);
+	line-height: 1.7;
+	white-space: pre-line;
+	min-height: 3.4em;
+	margin: 0 0 17px;
+}
+.blog-welcome footer, .blog-welcome .bw-info, .blog-welcome .bw-choices {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+}
+.blog-welcome footer { justify-content: space-between; min-height: 38px; }
+.blog-welcome a {
+	display: inline-flex;
+	align-items: center;
+	flex-shrink: 0;
+	gap: 4px;
+	color: var(--bw-link);
+	font-size: 14px;
+	font-weight: 600;
+	text-decoration: none;
+}
+.blog-welcome a:hover { text-decoration: underline; }
+.blog-welcome small { font-size: 12px; line-height: 1.45; color: var(--bw-muted); }
+.blog-welcome .bw-choices button {
+	min-width: 92px;
+	padding: 6px 18px;
+	border-radius: 99px;
+	border: 1px solid color-mix(in srgb, var(--bw-ink) 40%, transparent);
+	font-size: 15px;
+	font-weight: 600;
+	transition: background-color .18s, transform .18s;
+}
+.blog-welcome .bw-choices button:last-child { background-color: var(--bw-accent); color: white; border-color: var(--bw-accent); }
+.blog-welcome .bw-choices button:hover { transform: translateY(-2px); box-shadow: 0 3px 10px #15214525; }
+.blog-welcome .bw-choices button:first-child:hover { background-color: color-mix(in srgb, var(--bw-ink) 9%, transparent); }
+@media (max-width: 830px) {
+	.blog-welcome .bw-stage { width: 92vw; padding-bottom: max(4dvh, env(safe-area-inset-bottom)); }
+	.blog-welcome .bw-paper { padding: 32px 22px 16px; }
+	.blog-welcome .bw-portrait { right: -3vw; height: min(84dvh, 110vw); bottom: 0; }
+	.blog-welcome #bw-text { font-size: 17px; margin-bottom: 14px; }
+	.blog-welcome footer { flex-wrap: wrap; }
+	.blog-welcome .bw-choices { margin-left: auto; }
+}
+@media (max-width: 550px) {
+	.blog-welcome .bw-portrait { right: 0; height: min(88dvh, 141vw); bottom: 4dvh; }
+	.blog-welcome .bw-info { gap: 10px; }
+	.blog-welcome .bw-choices button { min-height: 40px; }
+	.blog-welcome .bw-paper { padding-inline: 18px; }
+}
+@media (max-height: 490px) {
+	.blog-welcome .bw-stage { padding-bottom: 12px; }
+	.blog-welcome .bw-paper { padding: 25px 18px 10px; }
+	.blog-welcome #bw-text { margin-bottom: 8px; font-size: 16px; line-height: 1.5; }
+}
+@media (max-height: 380px), (max-width: 550px) and (max-height: 640px) {
+	dialog.blog-welcome { overflow: auto; }
+	.blog-welcome .bw-stage { min-height: 100%; height: auto; padding-top: 40px; }
+	.blog-welcome .bw-portrait { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+	.blog-welcome[open], .blog-welcome::backdrop, .blog-welcome * { animation: none !important; transition: none !important; }
+}
+@keyframes bw-enter { from { opacity: 0; transform: translate(32px,14px); } }
+@keyframes bw-paper { from { opacity: 0; transform: translateY(14px); } }
+@keyframes bw-fade { from { opacity: 0; } }
+@keyframes bw-out { to { opacity: 0; } }

@@ -9,6 +9,7 @@ import {
 	saveCommunityProfile,
 } from "./community-identity";
 import { getBlogClientId } from "./visitor-id";
+import { allowsSharing } from "./site-consent";
 
 const API_BASE = (import.meta.env.PUBLIC_SLEEPY_API_BASE || "/api").replace(
 	/\/$/,
@@ -134,6 +135,7 @@ function normalizeFriendApplicationTokens(value: unknown): string[] {
 }
 
 function readFriendApplicationCookie(): string[] {
+	if (!allowsSharing()) return [];
 	const prefix = `${FRIEND_APPLICATION_STORAGE_KEY}=`;
 	const entry = document.cookie
 		.split("; ")
@@ -149,6 +151,7 @@ function readFriendApplicationCookie(): string[] {
 }
 
 function writeFriendApplicationCookie(tokens: string[]): void {
+	if (!allowsSharing()) return;
 	const hostname = window.location.hostname.toLowerCase();
 	const sharedDomain =
 		hostname === "tonks.top" || hostname.endsWith(".tonks.top");
@@ -169,13 +172,24 @@ function readFriendApplicationTokens(): string[] {
 			JSON.parse(localStorage.getItem(FRIEND_APPLICATION_STORAGE_KEY) || "[]"),
 		);
 	} catch {
-		localStorage.removeItem(FRIEND_APPLICATION_STORAGE_KEY);
+		try { localStorage.removeItem(FRIEND_APPLICATION_STORAGE_KEY); } catch { /* Blocked storage. */ }
 	}
 	return normalizeFriendApplicationTokens([
 		...readFriendApplicationCookie(),
 		...localTokens,
 	]);
 }
+
+// First-time consent may arrive after the comment forms have initialized.
+if (typeof window !== "undefined") window.addEventListener("tonks:cookie-allowed", () => {
+	if (!allowsSharing()) return;
+	try {
+		if (localStorage.getItem("tonks_community_identity")) getCommunityIdentityToken();
+	} catch { /* No local token to migrate. */ }
+	getCommunityProfile();
+	const tokens = readFriendApplicationTokens();
+	if (tokens.length) writeFriendApplicationCookie(tokens);
+});
 
 function rememberFriendApplicationToken(token: string): string[] {
 	const tokens = normalizeFriendApplicationTokens([

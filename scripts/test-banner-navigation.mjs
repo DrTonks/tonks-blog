@@ -1,5 +1,6 @@
 // Run against a local dev/preview server. PLAYWRIGHT_MODULE_PATH can point to
 // the bundled Playwright entry point when it isn't installed in this project.
+import { asReturningReader } from './visited-browser.mjs';
 import assert from 'node:assert/strict';
 import { pathToFileURL } from 'node:url';
 
@@ -8,6 +9,7 @@ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE_PATH
 const origin = process.argv[2] || 'http://127.0.0.1:4321';
 const browser = await chromium.launch({ channel: 'msedge', headless: true });
 const page = await browser.newPage({ viewport: { width: 1536, height: 864 } });
+await asReturningReader(page);
 const errors = [];
 const analyticsErrors = [];
 page.on('pageerror', error => {

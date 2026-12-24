@@ -26,7 +26,8 @@ export async function checkEmojiPreview(page, source, parentModal) {
   assert(await source.evaluate(el => document.activeElement === el));
   await source.press('Enter');
   await preview.waitFor();
-  await preview.getByRole('button', {name:'关闭预览 ×',exact:true}).click();
+  assert.equal(await preview.getByRole('button', {name:/关闭预览/}).count(),0);
+  await page.keyboard.press('Escape');
   await preview.waitFor({state:'detached'});
   await source.press('Space');
   await preview.waitFor();

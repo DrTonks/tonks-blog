@@ -1,3 +1,4 @@
+import { asReturningReader } from './visited-browser.mjs';
 import assert from 'node:assert/strict';
 import {pathToFileURL} from 'node:url';
 const {chromium}=await import(process.env.PLAYWRIGHT_MODULE_PATH?pathToFileURL(process.env.PLAYWRIGHT_MODULE_PATH).href:'playwright');
@@ -8,6 +9,7 @@ const browser=await chromium.launch({channel:'msedge',headless:true});
 const created=[];let cleanupEndpoint;
 try{
  const context=await browser.newContext({viewport:{width:1360,height:1000}});const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await asReturningReader(page);
  await context.route('**/api/**',async route=>{const path=new URL(route.request().url()).pathname.replace(/^\/api/,'');
   if(path.startsWith('/blog/community/articles/')||path.startsWith('/blog/community/polls/')){const response=await route.fetch({url:api+path+new URL(route.request().url()).search});await route.fulfill({response});}
   else await route.fulfill({json:{success:true,views:{},likes:{},posts:[],emojis:[]}});

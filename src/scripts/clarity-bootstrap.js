@@ -4,6 +4,10 @@
 	window.clarity = clarity;
 	let scheduled = false;
 	const start = () => {
+		if (!window.__tonksAllowsSharing?.()) {
+			window.addEventListener("tonks:cookie-allowed", start, { once: true });
+			return;
+		}
 		const script = document.createElement("script");
 		script.setAttribute("data-swup-ignore-script", "");
 		script.async = true;

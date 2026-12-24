@@ -1,4 +1,5 @@
 // Production preview regression: card scripts must not be trapped in templates.
+import { asReturningReader } from './visited-browser.mjs';
 import assert from 'node:assert/strict';
 import {pathToFileURL} from 'node:url';
 import {readdir,readFile} from 'node:fs/promises';
@@ -26,10 +27,17 @@ await auditTemplates('dist');
 const browser=await chromium.launch({channel:'msedge',headless:true});
 try{
  const context=await browser.newContext({viewport:{width:1280,height:900}});
+ await asReturningReader(context);
  let zeroId;const requests=[],errors=[],writes=[],votes=[];const liked=new Set();
  await context.route('**/*',async route=>{
   const u=new URL(route.request().url());
   if(u.origin!==origin)return route.abort();
+  if(u.pathname==='/api/blog/community/articles/comment-counts'){
+   const {articleIds}=route.request().postDataJSON();
+   requests.push(...articleIds);
+   const counts=Object.fromEntries(articleIds.map(id=>[id,id===zeroId?0:4]));
+   return route.fulfill({json:{success:true,counts}});
+  }
   const match=u.pathname.match(/^\/api\/blog\/community\/articles\/([^/]+)\/comments$/);
   if(match){requests.push(match[1]);return route.fulfill({json:{success:true,count:match[1]===zeroId?0:4,comments:[],counts:{}}});}
   if(u.pathname==='/api/blog/views')return route.fulfill({json:{success:true,views:Object.fromEntries(u.searchParams.getAll('slugs').map(s=>[s,123]))}});

@@ -1,3 +1,4 @@
+import { asReturningReader } from './visited-browser.mjs';
 import assert from 'node:assert/strict';
 import {pathToFileURL} from 'node:url';
 
@@ -49,6 +50,7 @@ function assertAnimated(samples,opening){
 try{
   for(const mobile of [false,true]){
     const page=await browser.newPage({viewport:{width:mobile?390:1360,height:840},hasTouch:mobile});
+    await asReturningReader(page);
     const errors=[];
     page.on('pageerror',error=>errors.push(error.message));
     let firstPageReads=0, secondPageReads=0;

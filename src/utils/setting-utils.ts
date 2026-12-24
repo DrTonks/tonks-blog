@@ -6,6 +6,7 @@ import {
 } from "@constants/constants";
 import type { AccentPreset, LIGHT_DARK_MODE } from "@/types/config";
 import type { ThemeAvatarElement } from "./theme-avatar";
+import { allowsSharing } from "./site-consent";
 
 const WAVES_STORAGE_KEY = "bannerWavesEnabled";
 export const AVATAR_PARTICLES_STORAGE_KEY = "avatarParticlesEnabled";
@@ -71,6 +72,7 @@ function isThemeMode(value: string | null): value is LIGHT_DARK_MODE {
 }
 
 function readSharedTheme(): LIGHT_DARK_MODE | null {
+	if (!allowsSharing()) return null;
 	const prefix = `${SHARED_THEME_COOKIE}=`;
 	const entry = document.cookie
 		.split("; ")
@@ -85,6 +87,7 @@ function readSharedTheme(): LIGHT_DARK_MODE | null {
 }
 
 function writeSharedTheme(theme: LIGHT_DARK_MODE): void {
+	if (!allowsSharing()) return;
 	const hostname = window.location.hostname.toLowerCase();
 	const sharedDomain =
 		hostname === "tonks.top" || hostname.endsWith(".tonks.top");
@@ -357,6 +360,10 @@ export function isThemeDark(theme: LIGHT_DARK_MODE): boolean {
 }
 
 if (typeof window !== "undefined") {
+	window.addEventListener("tonks:cookie-allowed", () => {
+		const theme = localStorage.getItem("theme");
+		if (isThemeMode(theme)) writeSharedTheme(theme);
+	});
 	window.addEventListener("storage", (event) => {
 		if (event.key !== null && event.key !== AVATAR_PARTICLES_STORAGE_KEY) return;
 		try {

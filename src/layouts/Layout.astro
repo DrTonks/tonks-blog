@@ -168,11 +168,18 @@ const bannerOffset =
 				try { reading = localStorage.getItem("tonks-lite") === "1"; } catch {}
 				if (reading) document.documentElement.dataset.reading = "lite";
 				else delete document.documentElement.dataset.reading;
+				// Mirror allowsSharing() before any deferred modules run.
+				window.__tonksAllowsSharing = () => {
+					if (document.documentElement.hasAttribute("data-reading")) return false;
+					try { return document.cookie.split(/;\s*/).includes("tonks_consent=allow"); }
+					catch { return false; }
+				};
 			})();
 		</script>
 		<meta name="tonks-build" content={import.meta.env.PUBLIC_BUILD_ID} />
 		{gtmId && <script is:inline data-swup-ignore-script define:vars={{ gtmId }}>
-			if (!window.__tonksGtmStarted) {
+			function startGtm() {
+				if (window.__tonksGtmStarted || !window.__tonksAllowsSharing()) return;
 				window.__tonksGtmStarted = true;
 				(window.dataLayer ??= []).push({ "gtm.start": Date.now(), event: "gtm.js" });
 				const tag = document.createElement("script");
@@ -181,6 +188,8 @@ const bannerOffset =
 				tag.src = "https://www.googletagmanager.com/gtm.js?id=" + encodeURIComponent(gtmId);
 				document.head.append(tag);
 			}
+			if (window.__tonksAllowsSharing()) startGtm();
+			else window.addEventListener("tonks:cookie-allowed", startGtm, { once: true });
 		</script>}
 		<script is:inline data-swup-ignore-script set:html={clarityBootstrap} />
 
@@ -226,7 +235,7 @@ const bannerOffset =
 		<!-- Set the theme before the page is rendered to avoid a flash -->
 		<script is:inline define:vars={{DEFAULT_THEME, LIGHT_MODE, DARK_MODE, SYSTEM_MODE, BANNER_HEIGHT_EXTEND, PAGE_WIDTH, defaultLightAccent, defaultDarkAccent, defaultWavesEnabled}}>
 			// Prefer the shared .tonks.top cookie, then fall back to this origin's storage.
-			const sharedThemeEntry = document.cookie
+			const sharedThemeEntry = window.__tonksAllowsSharing() && document.cookie
 				.split('; ')
 				.find((item) => item.startsWith('tonks_theme='));
 			let sharedTheme = null;
@@ -243,7 +252,9 @@ const bannerOffset =
 				: DEFAULT_THEME;
 			localStorage.setItem('theme', theme);
 			const sharedThemeDomain = location.hostname === 'tonks.top' || location.hostname.endsWith('.tonks.top');
-			document.cookie = `tonks_theme=${theme}; Path=/; Max-Age=31536000; SameSite=Lax${sharedThemeDomain ? '; Domain=.tonks.top; Secure' : ''}`;
+			if (window.__tonksAllowsSharing()) {
+				document.cookie = `tonks_theme=${theme}; Path=/; Max-Age=31536000; SameSite=Lax${sharedThemeDomain ? '; Domain=.tonks.top; Secure' : ''}`;
+			}
 			let isDark = theme === DARK_MODE ||
 				(theme === SYSTEM_MODE && window.matchMedia('(prefers-color-scheme: dark)').matches);
 			switch (theme) {
@@ -377,7 +388,6 @@ const bannerOffset =
 		  data-overlayscrollbars-initialize
 	>
 		<LoadingScreen />
-		{gtmId && <noscript><iframe src={`https://www.googletagmanager.com/ns.html?id=${encodeURIComponent(gtmId)}`} height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>}
 		
 		<!-- 页面顶部渐变高光效果 - 只在full和semifull模式下显示 -->
 		{shouldShowTopHighlight && <div class="top-gradient-highlight"></div>}
@@ -387,6 +397,7 @@ const bannerOffset =
 		<script>
 			import "../utils/blog-views";
 			import "../utils/blog-community";
+			import "../utils/first-visit";
 		</script>
 		<slot />
 		
