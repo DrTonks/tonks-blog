@@ -229,5 +229,13 @@
 		"generatedAt": "2026-11-29T11:09:36.652Z",
 		"promptVersion": "1",
 		"contentHash": "97d83d07db48c410458128350311fb3f0443a6ad0efea37b180e36a75a81821f"
+	},
+	"kaifa05/tonks-home-pet-singing": {
+		"summary": "开发日志记录桌宠两项改动：U酱唱歌改由后端分离人声，生成每秒24帧口型数据并按播放进度插值，但只能跟随音量强弱，无法区分口形，居中乐器也会干扰。普普用逐帧绘制校正脚步偏移、加入脚跟落地与前倾等细节减少滑步，并按鼠标闲置和歌词间隙决定是否走动；长音时仍可能提前起步。作者感慨从音乐播放器扩展出许多功能。",
+		"model": "deepseek-flash",
+		"requestedModel": "deepseek-flash",
+		"generatedAt": "2026-12-12T10:19:22.839Z",
+		"promptVersion": "1",
+		"contentHash": "3abb3fe29fecef7fc4236b550d5924c175c8cab2fa9b728ef9c89cacbd5826c4"
 	}
 }
