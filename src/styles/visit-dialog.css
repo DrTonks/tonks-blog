@@ -121,6 +121,9 @@ html:has(.blog-welcome[open]) { overflow: hidden; }
 .blog-welcome .bw-voice:is(:hover, :focus-visible) { background: #fff3; outline-color: white; }
 .blog-welcome .bw-voice[aria-pressed=true] .bw-off,
 .blog-welcome .bw-voice[aria-pressed=false] .bw-on { display: none; }
+.blog-welcome .bw-voice[data-playing] .bw-on { animation: bw-wave .9s ease-in-out infinite; }
+.blog-welcome .bw-voice[data-playing] .bw-on + .bw-on { animation-delay: .16s; }
+@keyframes bw-wave { 0%, 100% { opacity: .34; } 45% { opacity: 1; } }
 .blog-welcome #bw-text {
 	font-size: clamp(18px, 1.46vw, 22px);
 	line-height: 1.7;

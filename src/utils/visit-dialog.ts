@@ -23,7 +23,8 @@ export function showNotice(preview: boolean, seenElsewhere: () => Promise<boolea
 					<button class="bw-voice" type="button">
 						<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
 							<path d="M11 4 5.5 9H2v6h3.5l5.5 5Z"/>
-							<path class="bw-on" d="M15 8a6 6 0 0 1 0 8M18 4a11 11 0 0 1 0 16"/>
+							<path class="bw-on" d="M15 8a6 6 0 0 1 0 8"/>
+							<path class="bw-on" d="M18 4a11 11 0 0 1 0 16"/>
 							<path class="bw-off" d="m16 9 6 6m0-6-6 6"/>
 						</svg>
 					</button>
@@ -57,7 +58,7 @@ export function showNotice(preview: boolean, seenElsewhere: () => Promise<boolea
 	let closeTimer = 0;
 	let closing = false;
 	let refused = false;
-	let muted = false;
+	let muted = true;
 	let greetingPlayed = false;
 	let request = 0;
 	let paused = false;
@@ -68,6 +69,7 @@ export function showNotice(preview: boolean, seenElsewhere: () => Promise<boolea
 	const figure = ref(".bw-portrait");
 	const canvas = ref<HTMLCanvasElement>("canvas");
 	let actor: WelcomeActor | undefined;
+	let tracks: typeof import("../assets/first-visit/mouth.json") | undefined;
 	let started = false;
 	let stillOnly = false;
 	let posterTimer = 0;
@@ -109,9 +111,7 @@ export function showNotice(preview: boolean, seenElsewhere: () => Promise<boolea
 		// Do not hold the notice, audio or choices while the optional rig loads.
 		posterTimer = window.setTimeout(showStill, 1500);
 		try {
-			const [{ loadWelcomeActor }, { default: tracks }] = await Promise.all([
-				import("./welcome/actor.js"), import("../assets/first-visit/mouth.json"),
-			]);
+			const { loadWelcomeActor } = await import("./welcome/actor.js");
 			if (signal.aborted || closing) return;
 			const next = await loadWelcomeActor(canvas, signal);
 			if (signal.aborted || closing || stillOnly) {
@@ -122,8 +122,8 @@ export function showNotice(preview: boolean, seenElsewhere: () => Promise<boolea
 			actor = next;
 			pose();
 			actor.setVocalTrack(() => {
-				if (audio.ended || muted) return 0;
-				if (audio.paused) return undefined; // text-only during autoplay blocking
+				if (muted || !tracks) return undefined; // In silent mode follow the typewriter.
+				if (audio.ended || audio.paused) return 0;
 				const track = refused ? tracks.declined : tracks.hello;
 				const frame = audio.currentTime * 24;
 				const i = Math.floor(frame);
@@ -140,14 +140,24 @@ export function showNotice(preview: boolean, seenElsewhere: () => Promise<boolea
 	for (const query of [motion, compact]) query.addEventListener("change", refreshFigure, { signal });
 	document.addEventListener("visibilitychange", refreshFigure, { signal });
 	signal.addEventListener("abort", stopActor, { once: true });
-	const label = (playing: boolean, blocked = false) => {
-		voiceHint.textContent = blocked && !refused && !greetingPlayed
+	const label = (hint = false) => {
+		voiceHint.textContent = hint
 			? "点击名字右侧的扬声器，即可播放语音"
 			: "";
-		voice.title = "AI 合成语音 · " + (playing ? "点击静音" : "点击播放");
+		voice.title = "AI 合成语音 · " + (muted ? "点击开启声音" : "点击静音");
 		voice.setAttribute("aria-label", voice.title);
-		voice.setAttribute("aria-pressed", String(playing));
+		voice.setAttribute("aria-pressed", String(!muted));
 	};
+	function stopWaves() {
+		voice.removeAttribute("data-playing");
+	}
+	function mute(hint = false) {
+		request++;
+		muted = true;
+		audio.pause();
+		stopWaves();
+		label(hint);
+	}
 	function finishText() {
 		cancelAnimationFrame(typing);
 		typing = 0;
@@ -191,25 +201,30 @@ export function showNotice(preview: boolean, seenElsewhere: () => Promise<boolea
 		clearTimeout(closeTimer);
 		request++;
 		audio.pause();
+		stopWaves();
 		dialog.classList.add("bw-leaving");
 		if (motion.matches || document.hidden) cleanup();
 		else closeTimer = window.setTimeout(cleanup, 220);
 	}
 	function play() {
+		if (closing || muted || document.hidden) return;
 		const key = ++request;
-		muted = false;
+		if (!tracks && !stillOnly && !motion.matches && !compact.matches) {
+			void import("../assets/first-visit/mouth.json")
+				.then(module => { tracks = module.default; })
+				.catch(() => { /* Keep following the typewriter without a vocal track. */ });
+		}
 		if (refused) {
 			clearTimeout(closeTimer);
 			closeTimer = window.setTimeout(dismiss, 8200);
 		}
-		if (audio.getAttribute("src") !== clip) audio.src = clip;
-		label(true);
-		void audio.play().then(() => {
-			if (!refused) greetingPlayed = true;
-		}).catch((error) => {
+		if (audio.getAttribute("src") !== clip) {
+			stopWaves();
+			audio.src = clip;
+		}
+		void audio.play().catch((error) => {
 			if (request !== key || closing) return;
-			label(false, error?.name === "NotAllowedError");
-			// Autoplay may need a click. Keep both consent choices usable.
+			mute(error?.name === "NotAllowedError");
 			if (refused) {
 				clearTimeout(closeTimer);
 				closeTimer = window.setTimeout(dismiss, 2000);
@@ -231,24 +246,30 @@ export function showNotice(preview: boolean, seenElsewhere: () => Promise<boolea
 		clip = declined;
 		// A click on the consent controls shouldn't unlock previously unheard audio.
 		if (muted || !greetingPlayed) {
-			request++;
-			audio.pause();
-			label(false);
+			mute();
 			closeTimer = window.setTimeout(dismiss, 1900);
 		} else play();
 	}
+	// Sound enabled and sound playing are different while buffering or between lines.
+	audio.addEventListener("playing", () => {
+		if (muted || closing || document.hidden || audio.paused) return;
+		if (!refused) greetingPlayed = true;
+		voice.setAttribute("data-playing", "");
+	}, { signal });
+	for (const event of ["pause", "waiting", "error", "ended"]) {
+		audio.addEventListener(event, stopWaves, { signal });
+	}
 	audio.addEventListener("ended", () => {
-		label(false);
 		if (refused) dismiss();
 	}, { signal });
 	voice.onclick = () => {
 		if (closing) return;
-		if (audio.paused) play();
-		else {
-			++request;
-			muted = true;
-			audio.pause();
-			label(false);
+		if (muted) {
+			muted = false;
+			label();
+			play();
+		} else {
+			mute();
 			if (refused) {
 				clearTimeout(closeTimer);
 				closeTimer = window.setTimeout(dismiss, 1100);
@@ -271,9 +292,11 @@ export function showNotice(preview: boolean, seenElsewhere: () => Promise<boolea
 	}, { signal });
 	document.addEventListener("visibilitychange", async () => {
 		if (document.hidden) {
+			request++;
 			paused = !audio.paused;
 			if (refused && paused) clearTimeout(closeTimer);
 			audio.pause();
+			stopWaves();
 		} else {
 			const key = request;
 			if (!preview && !refused && await seenElsewhere() && !refused) return dismiss();
@@ -282,9 +305,9 @@ export function showNotice(preview: boolean, seenElsewhere: () => Promise<boolea
 	}, { signal });
 	// A CSS background is not fetched in the compact, text-only layout.
 	dialog.style.setProperty("--bw-picture", `url("${portrait}")`);
+	label(true);
 	document.body.append(dialog);
 	dialog.showModal();
 	typeLine();
-	play();
 	void refreshFigure();
 }

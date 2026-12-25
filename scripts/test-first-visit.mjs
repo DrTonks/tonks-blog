@@ -70,6 +70,11 @@ try {
   {
     const {ctx,p,dialog,requested,choice,end} = await visit('old');
     await dialog.waitFor();
+    await dialog.locator('#bw-text').click();
+    assert.equal(await dialog.locator('.bw-voice').getAttribute('aria-pressed'),'false');
+    assert.ok(await dialog.locator('.bw-voice-hint').isVisible());
+    assert.deepEqual(await p.evaluate(() => window.testStarts),[]);
+    assert.ok(!requested.some(x => /(?:hello|declined).*\.mp3$|\/mouth\./.test(x)));
     assert.equal((await ctx.cookies()).length,0);
     assert.deepEqual(stats(requested),[]);
     await choice('我知道了').click();
@@ -90,8 +95,14 @@ try {
     assert.match(await hint.innerText(),/名字右侧的扬声器/);
     assert.equal(await p.evaluate(() => window.testClip.currentTime),0);
     await dialog.locator('.bw-voice').click();
+    await hint.waitFor();
+    assert.equal(await dialog.locator('.bw-voice').getAttribute('aria-pressed'),'false');
+    await dialog.locator('#bw-text').click();
+    assert.deepEqual(await p.evaluate(() => window.testStarts),['hello']);
+    await dialog.locator('.bw-voice').click();
     await p.waitForFunction(() => window.testClip.currentTime > .2);
     assert.equal(await hint.isVisible(),false);
+    assert.equal(await dialog.locator('.bw-voice[data-playing] .bw-on').first().evaluate(e => getComputedStyle(e).animationName),'none');
     await dialog.locator('.bw-voice').click();
     assert.equal(await p.evaluate(() => window.testClip.paused),true);
     assert.equal(await hint.isVisible(),false);
@@ -101,31 +112,36 @@ try {
     await end();
   }
   {
-    const {p,dialog,choice,end} = await visit('blocked');
+    const {p,dialog,choice,end} = await visit('still');
     const hint = dialog.locator('.bw-voice-hint');
     await hint.waitFor();
     await choice('拒绝').click();
     assert.equal(await hint.isVisible(),false);
     assert.equal(await p.evaluate(() => window.testClip.paused),true);
     await dialog.waitFor({state:'hidden'});
-    assert.deepEqual(await p.evaluate(() => window.testStarts),['hello']);
+    assert.deepEqual(await p.evaluate(() => window.testStarts),[]);
     await end();
   }
   {
     const {p,dialog,choice,end} = await visit('reblocked');
     await dialog.waitFor();
+    await dialog.locator('.bw-voice').click();
     await p.waitForFunction(() => window.testClip.currentTime > .2);
     await dialog.locator('.bw-voice').click();
     await dialog.locator('.bw-voice').click();
     assert.deepEqual(await p.evaluate(() => window.testStarts),['hello','hello']);
-    assert.equal(await dialog.locator('.bw-voice-hint').isVisible(),false);
-    await choice('我知道了').click();
+    await dialog.locator('.bw-voice-hint').waitFor();
+    await choice('拒绝').click();
+    await dialog.waitFor({state:'hidden'});
+    assert.deepEqual(await p.evaluate(() => window.testStarts),['hello','hello']);
     await end();
   }
   {
     const {p,dialog,choice,end} = await visit('missing');
     await dialog.waitFor();
+    await dialog.locator('.bw-voice').click();
     await p.waitForFunction(() => window.testStarts.length > 0);
+    assert.equal(await dialog.locator('.bw-voice').getAttribute('aria-pressed'),'false');
     assert.equal(await dialog.locator('.bw-voice-hint').isVisible(),false);
     await choice('我知道了').click();
     await end();
@@ -133,17 +149,25 @@ try {
   {
     const {ctx,p,dialog,requested,choice,end} = await visit('new');
     await dialog.waitFor();
+    await dialog.locator('.bw-voice').click();
     await p.waitForFunction(() => window.testClip.currentTime > .2);
+    const waves = dialog.locator('.bw-voice[data-playing] .bw-on');
+    assert.deepEqual(await waves.evaluateAll(paths => paths.map(e => getComputedStyle(e).animationName)),['bw-wave','bw-wave']);
     assert.equal(await dialog.locator('.bw-voice-hint').isVisible(),false);
     const canvas = p.locator('.bw-ready:not(.bw-still) canvas');
     await canvas.waitFor({timeout:10000});
     assert.ok(await canvas.evaluate(c => c.height > 300 && !c.getContext('webgl').isContextLost()));
     assert.equal(requested.filter(url => url.endsWith('/sheet.webp')).length,1);
     assert.ok(!requested.some(x => /declined.*\.mp3$/.test(x)));
+    await p.evaluate(() => { window.testClip.currentTime = window.testClip.duration - .1; });
+    await p.waitForFunction(() => window.testClip.ended);
+    assert.equal(await waves.count(),0);
+    assert.equal(await dialog.locator('.bw-voice').getAttribute('aria-pressed'),'true');
     await choice('拒绝').click();
     await p.waitForFunction(() => window.testClip.currentTime > .3);
     assert.equal(await dialog.locator('.bw-voice-hint').isVisible(),false);
     await p.locator('.bw-voice').click();
+    assert.equal(await waves.count(),0);
     await p.waitForTimeout(160);
     await p.locator('.bw-voice').click();
     await p.waitForTimeout(1400);
@@ -170,5 +194,5 @@ try {
     await p.locator('dialog.blog-welcome').waitFor({state:'detached'});
     await end();
   }
-  console.log('Welcome actor, fallback, consent, autoplay hints, decline audio, minimal, no JS, compact and returning readers passed.');
+  console.log('Welcome actor, fallback, consent, opt-in audio, autoplay denial, sound waves, decline audio, minimal, no JS, compact and returning readers passed.');
 } finally { await browser.close(); }
