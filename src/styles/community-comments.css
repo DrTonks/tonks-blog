@@ -65,7 +65,7 @@
 	.community-comments .community-emoji-groups button[aria-pressed="true"] { color: var(--signal-ink); border-color: var(--signal-line); background: var(--signal); }
 	.community-comments .community-emoji-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(3.25rem, 1fr)); gap: 0.3rem; max-height: 15rem; overflow-y: auto; overscroll-behavior: contain; padding: 0.2rem; }
 	.community-comments .community-emoji-grid .community-emoji-item { display: grid; place-items: center; min-width: 0; min-height: 3.25rem; padding: 0.2rem; font-size: 1.5rem; overflow-wrap: anywhere; }
-	.community-comments .community-emoji-picker button:hover { background: var(--signal-soft); }
+	.community-comments .community-emoji-picker button:where(:hover) { background: var(--signal-soft); }
 	.community-comments .community-emoji-picker button:focus-visible,
 	.community-comments .community-emoji-toggle:focus-visible { outline: 2px solid var(--signal-line); outline-offset: 2px; }
 	.community-comments .community-emoji-message { margin: 0; font-size: 0.72rem; }
