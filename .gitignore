@@ -66,3 +66,6 @@ scripts/deploy.config.*.json
 public/assets/font/Hanalei-subset.woff2*
 
 .pnpm-store
+
+# Local Spine source assets for tonks-home's outfit and motion generators.
+/nichika/

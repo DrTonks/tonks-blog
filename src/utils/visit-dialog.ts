@@ -4,9 +4,31 @@ import hello from "../assets/first-visit/hello.mp3?url";
 import declined from "../assets/first-visit/declined.mp3?url";
 import styles from "../styles/visit-dialog.css?inline";
 import type { WelcomeActor } from "./welcome/actor.js";
+import type { HeadGesture } from "./welcome/headMotion";
 
 const greeting = "你来啦！有去我的个人网站逛逛吗？\n想让两边记住你选的主题和留言时的名字，得用到 Cookie 呢。可以借用一下吗？";
 const farewell = "好吧……我知道了，逛得开心！";
+
+// Cue the expression during the breath before the next Japanese phrase.
+// Silent reading uses the Chinese line breaks instead of the audio clock.
+type Cue = {
+	at: number;
+	after?: number;
+	face: "excite" | "wait" | "shy";
+	tilt?: HeadGesture;
+};
+const helloCues: Cue[] = [
+	{ at: 0, face: "excite", tilt: "warm" },
+	{ at: 2.5, face: "wait", tilt: "curious" },
+	{ at: 5.47, face: "shy" },
+	{ at: 6.28, face: "wait", after: greeting.indexOf("\n") },
+	{ at: 12.24, face: "excite", tilt: "listen", after: greeting.indexOf("可以") },
+];
+const declinedCues: Cue[] = [
+	{ at: 0, face: "wait" },
+	{ at: 1.43, face: "shy" },
+	{ at: 2.79, face: "excite", tilt: "warm", after: farewell.indexOf("逛") },
+];
 
 export function showNotice(preview: boolean, seenElsewhere: () => Promise<boolean>) {
 	if (!("showModal" in HTMLDialogElement.prototype)) return;
@@ -88,9 +110,26 @@ export function showNotice(preview: boolean, seenElsewhere: () => Promise<boolea
 		stopActor();
 		if (!signal.aborted && !closing) showStill();
 	}
-	function pose() {
-		actor?.pose(refused ? "smile1" : "smile3", "smile");
-		actor?.speaking(typing !== 0);
+	let cue = helloCues[0];
+	function express(next: Cue, changePose = false) {
+		if (cue === next && !changePose) return;
+		cue = next;
+		if (!actor) return;
+		const lip = next.face === "excite" ? "smile" : "wait";
+		if (changePose) actor.pose(refused ? "smile1" : "smile3", lip, next.face);
+		else actor.expression(lip, next.face);
+		actor.speaking(typing !== 0);
+		if (next.tilt) actor.tilt?.(next.tilt, next.tilt === "curious" ? -1 : 1);
+	}
+	function followLine(count?: number) {
+		if (closing || (count !== undefined && !muted)) return;
+		const cues = refused ? declinedCues : helloCues;
+		const position = count ?? audio.currentTime;
+		for (let i = cues.length - 1; i > 0; i--) {
+			const start = count === undefined ? cues[i].at : cues[i].after;
+			if (start !== undefined && start >= 0 && start <= position) return express(cues[i]);
+		}
+		express(cues[0]);
 	}
 	async function refreshFigure() {
 		if (signal.aborted || closing || stillOnly) return;
@@ -120,8 +159,11 @@ export function showNotice(preview: boolean, seenElsewhere: () => Promise<boolea
 			}
 			clearTimeout(posterTimer);
 			actor = next;
-			pose();
+			void refreshFigure();
+			express(cue, true);
 			actor.setVocalTrack(() => {
+				// Read both tracks on the same frame. Buffering freezes both clocks.
+				if (!muted && !audio.paused) followLine();
 				if (muted || !tracks) return undefined; // In silent mode follow the typewriter.
 				if (audio.ended || audio.paused) return 0;
 				const track = refused ? tracks.declined : tracks.hello;
@@ -130,7 +172,6 @@ export function showNotice(preview: boolean, seenElsewhere: () => Promise<boolea
 				return ((track[i] ?? 0) * (1 - frame + i) + (track[i + 1] ?? 0) * (frame - i)) / 255;
 			});
 			figure.classList.add("bw-ready");
-			void refreshFigure();
 		} catch {
 			fallback();
 		}
@@ -162,6 +203,7 @@ export function showNotice(preview: boolean, seenElsewhere: () => Promise<boolea
 		cancelAnimationFrame(typing);
 		typing = 0;
 		actor?.speaking(false);
+		followLine(line.length);
 		text.textContent = line;
 	}
 	function typeLine() {
@@ -177,6 +219,7 @@ export function showNotice(preview: boolean, seenElsewhere: () => Promise<boolea
 		function step() {
 			const count = 1 + Math.floor((performance.now() - start) / 41);
 			if (count >= line.length) return finishText();
+			followLine(count);
 			first.data = line.slice(0, count);
 			rest.textContent = line.slice(count);
 			typing = requestAnimationFrame(step);
@@ -236,7 +279,7 @@ export function showNotice(preview: boolean, seenElsewhere: () => Promise<boolea
 		if (!preview) decideSharing(agree);
 		if (agree) return dismiss();
 		refused = true;
-		pose();
+		express(declinedCues[0], true);
 		text.style.minHeight = text.offsetHeight + "px";
 		line = farewell;
 		typeLine();
