@@ -1,7 +1,7 @@
 ---
 title: 开发日志(五) · 对对口型走走路
 published: 2026-12-12
-description: 让U酱唱歌的时候能对上口型，顺便让普普学会走路
+description: 让U酱唱歌的时候能对上口型，顺便让普瑞赛斯学会走路
 image: ./cover.png
 showCoverInContent: true
 tags:

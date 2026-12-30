@@ -1,5 +1,5 @@
 ---
-title: Deepseedian(一) · 长期记忆与闲时整理
+title: Deepseedian · 长期记忆与闲时整理
 published: 2026-10-05
 description: 为Obsidian的笔记助手添加跨会话记忆
 tags:
