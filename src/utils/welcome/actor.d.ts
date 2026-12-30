@@ -6,6 +6,7 @@ export interface ActorLook {
   atlas: string
   image: HTMLImageElement
 }
+export function softenArmClip<T extends object>(name: string, clip: T): T
 export function armTiming(clip: object): { first: number; last: number; settled: number }
 export function fallbackPose(name: string, voice: string, song: boolean): string
 export function runtime(signal: AbortSignal): Promise<void>

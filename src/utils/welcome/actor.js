@@ -70,8 +70,8 @@ export function fallbackPose(name, voice, song) {
   return 'smile1'
 }
 
-// Read the outfit's own alpha keys once. Keep its curves, meshes and draw
-// order intact. Several sleeves have extra layers or a second release clip.
+// Read the authored timing for relay scheduling. The display-only fades
+// below must not change the arm's speed, bone keys or loop boundaries.
 export function armTiming(clip) {
   let first = Infinity, last = 0
   for (const [name, slot] of Object.entries(clip.slots ?? {})) {
@@ -89,11 +89,64 @@ export function armTiming(clip) {
   return { first, last, settled: Math.max(.5, last + .12) }
 }
 
+const armSlot = /^(?:arm|hand|sleeves?|armsode|elbow)_/
+const bodyClip = /^(?:arm_down.*|think\d+|wait\d*|touch|smile\d+|shy\d+|surp\d+|anger\d+|sad\d+)$/
+
+// Spread a short handoff over about 100 ms, with the original midpoint.
+// A stepped key holds until the next key, so center its fade on that switch.
+function softenAlpha(frames) {
+  let result
+  for (let i = 1; i < frames.length; i++) {
+    const left = frames[i - 1], right = frames[i]
+    if (left.color === right.color || left.color.slice(0, 6) !== right.color.slice(0, 6)) continue
+    const start = left.time ?? 0, end = right.time
+    const stepped = left.curve === 'stepped'
+    if (!(end > start) || (!stepped && end - start >= .08)) continue
+    const center = stepped ? end : (start + end) / 2
+    // Preserve neighbouring fades and keep the keys strictly ordered.
+    const prev = frames[i - 2], next = frames[i + 1]
+    const min = !prev ? 0 : prev.color !== left.color ? start : ((result ?? frames)[i - 2].time ?? 0) + .001
+    const max = !next ? Infinity : next.color !== right.color ? end : next.time - .001
+    const from = Math.max(min, center - .05)
+    const to = Math.min(max, center + .05)
+    if (to <= from) continue
+    result ??= frames.slice()
+    result[i - 1] = { ...left, time: from, curve: [.28, .08, .72, .92] }
+    result[i] = { ...right, time: to }
+  }
+  // Preserve the initial state when a long hold began on the first key.
+  if (result && result[0].time > (frames[0].time ?? 0) + .001)
+    result.unshift({ ...frames[0], curve: 'stepped' })
+  return result
+}
+
+// Clone only affected slot timelines, once when Spine reads the outfit or pack.
+export function softenArmClip(name, clip) {
+  if (!bodyClip.test(name)) return clip
+  let slots
+  for (const [slotName, slot] of Object.entries(clip.slots ?? {})) {
+    if (!armSlot.test(slotName) || !slot.color) continue
+    const color = softenAlpha(slot.color)
+    if (!color) continue
+    slots ??= { ...clip.slots }
+    slots[slotName] = { ...slot, color }
+  }
+  return slots ? { ...clip, slots } : clip
+}
+
+function armMix(name) {
+  if (['think1', 'think2', 'shy1', 'sad1'].includes(name)) return .48
+  if (['surp1', 'surp2', 'anger1', 'touch'].includes(name)) return .35
+  return .42
+}
+
 function buildRig(canvas, renderer, gl, atlas, model) {
   const spine = window.spine
   const reader = new spine.SkeletonJson(new spine.AtlasAttachmentLoader(atlas))
   const clips = { ...model.animations }
-  const data = reader.readSkeletonData(model)
+  const animations = {}
+  for (const [name, clip] of Object.entries(clips)) animations[name] = softenArmClip(name, clip)
+  const data = reader.readSkeletonData({ ...model, animations })
   const timings = new Map()
   function armClock(name) {
     if (!timings.has(name)) timings.set(name, armTiming(clips[name]))
@@ -104,7 +157,7 @@ function buildRig(canvas, renderer, gl, atlas, model) {
     const missing = [poseName, 'lip_' + voice, 'face_' + face].filter(key => !clips[key])
     for (const [key, clip] of Object.entries(pack)) {
       if (clips[key]) continue
-      reader.readAnimation(clip, key, data)
+      reader.readAnimation(softenArmClip(key, clip), key, data)
       clips[key] = clip
     }
     return missing.some(key => !!clips[key])
@@ -185,7 +238,7 @@ function buildRig(canvas, renderer, gl, atlas, model) {
     // Slow the initial reach, then ease back to the original loop speed.
     // Keep the lip and facial clocks independent of the arm movement.
     const body = state.getCurrent(0)
-    if (body && body.animationStart === 0 && body.timeScale < 1) {
+    if (body && body.animationStart === 0 && body.timeScale < 1 && !body.animation.name.startsWith('arm_down')) {
       const last = armClock(body.animation.name).last
       const t = Math.max(0, Math.min(1, (body.trackTime - last) / .24))
       body.timeScale = .86 + .14 * t * t * (3 - 2 * t)
@@ -265,6 +318,7 @@ function buildRig(canvas, renderer, gl, atlas, model) {
       speaking(false, true)
       return
     }
+    const durationMix = armMix(name)
     let down
     if (releasing) {
       down = prev
@@ -277,18 +331,19 @@ function buildRig(canvas, renderer, gl, atlas, model) {
       } else {
         down = state.setAnimation(0,relay,false)
       }
-      down.mixDuration = Math.min(mix.defaultMix, Math.max(.14, armClock(relay).first))
+      down.mixDuration = durationMix
+      down.timeScale = .90
     }
     let entry
     if (down) {
       // Crossfade only after the costume's own final change of sleeve.
       const end = down.animationEnd
-      const delay = Math.min(end, Math.max(armClock(down.animation.name).last + .05, end - mix.defaultMix))
+      const delay = Math.min(end, Math.max(armClock(down.animation.name).last + .05, end - durationMix))
       entry = state.addAnimation(0,name,repeat,delay)
-      entry.mixDuration = Math.min(mix.defaultMix, end - delay)
+      entry.mixDuration = durationMix
     } else {
       entry = state.setAnimation(0,name,repeat)
-      if (!prev) entry.mixDuration = 0
+      entry.mixDuration = prev ? durationMix : 0
     }
     if (clips[name].events?.some(e => e.name === 'relay')) entry.timeScale = .86
     if (tail) {
