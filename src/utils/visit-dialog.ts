@@ -19,15 +19,15 @@ type Cue = {
 };
 const helloCues: Cue[] = [
 	{ at: 0, face: "excite", tilt: "warm" },
-	{ at: 2.5, face: "wait", tilt: "curious" },
-	{ at: 5.47, face: "shy" },
-	{ at: 6.28, face: "wait", after: greeting.indexOf("\n") },
-	{ at: 12.24, face: "excite", tilt: "listen", after: greeting.indexOf("可以") },
+	{ at: 2.82, face: "wait", tilt: "curious" },
+	{ at: 6.34, face: "shy" },
+	{ at: 7.26, face: "wait", after: greeting.indexOf("\n") },
+	{ at: 14.12, face: "excite", tilt: "listen", after: greeting.indexOf("可以") },
 ];
 const declinedCues: Cue[] = [
 	{ at: 0, face: "wait" },
-	{ at: 1.43, face: "shy" },
-	{ at: 2.79, face: "excite", tilt: "warm", after: farewell.indexOf("逛") },
+	{ at: 1.36, face: "shy" },
+	{ at: 2.86, face: "excite", tilt: "warm", after: farewell.indexOf("逛") },
 ];
 
 export function showNotice(preview: boolean, seenElsewhere: () => Promise<boolean>) {
