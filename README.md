@@ -4,16 +4,20 @@
 
 本项目由 [saicaca/fuwari](https://github.com/saicaca/fuwari) 修改而来，部分设计参考 [伏枥之间](https://github.com/LeeHero0803/leehenry-blog)。感谢上游作者。线上站点：[blog.tonks.top](https://blog.tonks.top/)。
 
-> 内容维护见 [src/data/README.md](src/data/README.md) ；贡献流程见 [CONTRIBUTING.md](CONTRIBUTING.md)。
+[本地运行](#本地运行) · [写作与内容维护](#内容维护) · [站点数据](src/data/README.md) · [贡献指南](CONTRIBUTING.md)
 
 ## 界面预览
 
-首页 Banner、随机入口与文章卡片：
+从首页的拍立得入口随机逛逛，或用顶部搜索直接查找文章。
 
 ![博客桌面首页](docs/screenshots/home-desktop.webp)
 
 <details>
-<summary>查看四种主题、文章阅读与评论界面</summary>
+<summary>查看初访公告、四种主题、文章阅读与评论界面</summary>
+
+首次访问时，七草日花会介绍两站之间的偏好共享选项。点击名字旁的扬声器可以听到日语配音。
+
+![七草日花介绍主题与留言身份共享选项](docs/screenshots/first-visit.webp)
 
 蓝 / 金 × 亮 / 暗四种主题：
 
@@ -41,7 +45,7 @@
 | --- | --- | --- |
 | [tonks-home](https://github.com/DrTonks/tonks-home) | 个人主页、状态卡片、音乐与桌宠交互 | [tonks.top](https://tonks.top/) |
 | [tonks-blog](https://github.com/DrTonks/tonks-blog) | 文章、主题、静态构建与博客预览适配器 | [blog.tonks.top](https://blog.tonks.top/) |
-| [tonks-home-backend](https://github.com/DrTonks/tonks-home-backend) | 主页与博客共享的状态、统计、评论等 API | 源码目录常用名 `sleepy` |
+| [tonks-home-backend](https://github.com/DrTonks/tonks-home-backend) | 状态、音乐、社区 API 与独立对话服务 | 源码目录常用名 `sleepy` |
 | [tonks-obsidianEditor](https://github.com/DrTonks/tonks-obsidianEditor) | Obsidian 格式插入、表单与按需博客预览 | 安装到博客 `src/content/.obsidian/plugins/tonks-blog-tools/` |
 
 ```mermaid
@@ -52,9 +56,11 @@ flowchart LR
     H[tonks-home] -->|Vite 构建| P[tonks.top]
     W -->|评论、点赞、统计 API| S[sleepy / tonks-home-backend]
     P -->|状态、音乐、互动 API| S
+    P -->|文字聊天与管理员通话| D[nichika_call]
+    S -.->|同仓库独立部署| D
 ```
 
-博客可单独构建静态页面；动态互动需要后端。Obsidian 插件是可选的本地写作工具，不参与线上服务，也不要求启动 Astro。博客仓库的本地目录沿用 `blogExample`，与 GitHub 上的 `tonks-blog` 是同一个项目。
+博客可单独构建静态页面。动态互动需要后端。Obsidian 插件是可选的本地写作工具，不参与线上服务，也不要求启动 Astro。博客仓库的本地目录沿用 `blogExample`，与 GitHub 上的 `tonks-blog` 是同一个项目。
 
 ## 特色
 
@@ -75,7 +81,13 @@ flowchart LR
 - 移动端文章目录使用系统字体；无文章正文目录的页面隐藏入口。
 - 字体子集与图片优化减少下载体积；构建保留资源引用检查。
 
-### 评论与互动（需要专门的后端，也可以自己迁移到twikoo等系统）
+### 初访公告与两站联动
+
+访客可以选择「拒绝」或「我知道了」。同意后，主页和博客可以共享主题偏好与留言身份。拒绝后仍能阅读文章。具体处理见[共享设置](src/utils/site-consent.ts)。
+
+公告默认静音。两段日语配音由 Irodori-TTS 预先合成，随站点提供。立绘会配合台词切换表情和口型，博客只加载公告所需素材。更换台词或同步主页的手臂动作时，参见[公告素材说明](src/assets/first-visit/README.md)。配音为非官方作品。
+
+### 评论与互动
 
 - About / Friends 留言、文章评论与段落评论共用专属后端，不再内置 Twikoo。
 - 非草稿、非加密文章启用评论；段落映射独立生成，不在 Markdown 正文插入标记。
@@ -83,7 +95,7 @@ flowchart LR
 - 访客身份与个人主页联动需要正确的域名及 Cookie 配置；不能假定 fork 或 localhost 自动共享正式站身份。
 - 浏览、点赞、评论计数依赖后端真实数据。静态托管本身不提供数据库、审核或管理员 API。
 
-实现、映射变更和部署契约见 [文章与段落评论](docs/article-comments.md)。音乐播放器、日记页、技能页和 Live2D 已移除；文章中介绍旧系统的历史内容仍保留。
+实现、映射变更和部署契约见 [文章与段落评论](docs/article-comments.md)。
 
 ## 本地运行
 
@@ -95,7 +107,7 @@ python -m pip install -r requirements-font.txt
 pnpm dev
 ```
 
-默认地址为 `http://localhost:4321`。不接后端也可开发静态页面；互动数据无法完整使用。
+默认地址为 `http://localhost:4321`。本地开发时可打开 [初访公告预览](http://localhost:4321/?welcome=1)，预览中的选择不会保存。无需后端即可查看静态页面，评论、投票和统计需要接入服务。
 
 需要后端时，将 `.env.example` 复制为 `.env.local`，把 `SLEEPY_DEV_PROXY_TARGET` 改成获授权使用的 sleepy 地址。开发服务器代理同源 `/api` 请求。不要提交真实服务器信息、密钥或 `.env.local`。
 
@@ -159,7 +171,7 @@ showCoverInContent: false
 
 `pnpm build` 的静态产物在 `dist/`。发布自己的站点前，应修改 `astro.config.mjs` 中的 `site` / `base`、个人资料、外部链接与后端配置。
 
-正式评论还需要把本次构建的 `dist/community/comment-manifest.json` 同步给后端，不能只上传前端。后端源码见 [tonks-home-backend](https://github.com/DrTonks/tonks-home-backend)。
+`dist/community/` 下的 `articles.json` 供主页读取文章索引。`comment-manifest.json` 随静态目录切换，后端应从正式目录读取段落映射。发布脚本核对公开的 `polls.json`，将 `.cache/poll-definitions.json` 中的投票定义同步给后端，并在切换后验证评论接口。详见[评论部署说明](scripts/comment-deployment.md)。后端源码见 [tonks-home-backend](https://github.com/DrTonks/tonks-home-backend)。
 
 现有 GitHub Actions 在 main 推送及面向 main 的 PR 上运行 `pnpm check` 与 Astro 构建，不自动发布，也不等同于本地 `pnpm build` 的完整字体、搜索和产物验证流程。
 
