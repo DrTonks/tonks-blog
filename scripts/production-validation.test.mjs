@@ -11,6 +11,16 @@ function fixture(t){const project=fs.mkdtempSync(path.join(os.tmpdir(),'blog-gat
  put('_astro/base.css',':root{--page-bg:white;--primary:blue;--radius-large:1rem}.card-base{}.float-panel-closed{}.custom-md{}');put('_astro/main.js','import "./chunk.js";');put('_astro/chunk.js','export const n=1;');
  for(const p of ['version.json','.htaccess','community/articles.json','pagefind/pagefind.js'])put(p,'{}');return {project,root,put,html};}
 test('valid production dependency graph passes',t=>{const f=fixture(t);assert(validateArtifacts(f.root).references>0);});
+test('the preview body font is generated, its license is a build input', t => {
+ const f=fixture(t), dir=path.join(f.project,'public/assets/font');
+ fs.mkdirSync(dir,{recursive:true});
+ const before=sourceFingerprint(f.project);
+ fs.writeFileSync(path.join(dir,'vivo-sans-body.woff2'),'preview only');
+ assert.equal(sourceFingerprint(f.project),before);
+ fs.mkdirSync(path.join(f.project,'docs/licenses'),{recursive:true});
+ fs.writeFileSync(path.join(f.project,'docs/licenses/vivo-sans.txt'),'license');
+ assert.notEqual(sourceFingerprint(f.project),before);
+});
 test('a removed CSS link fails even if the orphan stylesheet exists',t=>{const f=fixture(t);f.put('index.html',f.html.replace('<link rel="stylesheet" href="/_astro/base.css">',''));assert.throws(()=>validateArtifacts(f.root),/Critical stylesheet/);});
 test('missing JS transitive chunk blocks upload',t=>{const f=fixture(t);fs.unlinkSync(path.join(f.root,'_astro/chunk.js'));assert.throws(()=>validateArtifacts(f.root),/chunk.js/);});
 test('missing CSS asset and Pagefind entry block upload',t=>{const f=fixture(t);f.put('_astro/base.css','body{background:url(./lost.png)}');assert.throws(()=>validateArtifacts(f.root),/lost.png/);fs.unlinkSync(path.join(f.root,'pagefind/pagefind.js'));assert.throws(()=>validateArtifacts(f.root),/pagefind/);});

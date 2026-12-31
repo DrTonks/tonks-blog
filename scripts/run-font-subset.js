@@ -1,10 +1,11 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 import process from "node:process";
 
 const projectRoot = new URL("..", import.meta.url);
-const subsetScript = new URL("./subset-hanalei.py", import.meta.url);
+const subsetScript = fileURLToPath(new URL("./subset_fonts.py", import.meta.url));
 const forwardedArgs = process.argv.slice(2);
 
 const candidates = [];
@@ -59,7 +60,7 @@ if (!selected) {
 
 const result = spawnSync(
 	selected.command,
-	[...selected.prefix, subsetScript.pathname.replace(/^\/(.:\/)/, "$1"), ...forwardedArgs],
+	[...selected.prefix, "-B", subsetScript, ...forwardedArgs],
 	{
 		cwd: projectRoot,
 		stdio: "inherit",

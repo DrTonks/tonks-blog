@@ -13,7 +13,13 @@ export function inventory(root){return walk(root).map(key=>({key,sha256:digest(f
 export function fingerprint(files){return digest(JSON.stringify(files));}
 export function sourceInventory(root){
  const files=[];
- for(const name of ['src','public','scripts'])for(const entry of inventory(path.join(root,name))){if(name==='public'&&entry.key.startsWith('assets/font/Hanalei-subset.woff2'))continue;if(entry.key.split('/').includes('__pycache__'))continue;files.push({...entry,key:`${name}/${entry.key}`});}
+ const license='docs/licenses/vivo-sans.txt';
+ if(fs.existsSync(path.join(root,license)))files.push({key:license,sha256:digest(fs.readFileSync(path.join(root,license)))});
+ for(const name of ['src','public','scripts'])for(const entry of inventory(path.join(root,name))){
+  if(name==='public' && (entry.key.startsWith('assets/font/Hanalei-subset.woff2') || entry.key==='assets/font/vivo-sans-body.woff2'))continue;
+  if(entry.key.split('/').includes('__pycache__'))continue;
+  files.push({...entry,key:`${name}/${entry.key}`});
+ }
  for(const name of ['package.json','pnpm-lock.yaml','astro.config.mjs','tailwind.config.cjs','tailwind.config.js','postcss.config.cjs','postcss.config.mjs','svelte.config.js','requirements-font.txt','tsconfig.json','site-version.json'])if(fs.existsSync(path.join(root,name)))files.push({key:name,sha256:digest(fs.readFileSync(path.join(root,name)))});
  return files;
 }

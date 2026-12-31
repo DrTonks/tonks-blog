@@ -1,0 +1,27 @@
+/* Only normal-mode article prose uses this face. Let the browser start it
+   during the existing reveal without making the loader wait on the font. */
+@font-face {
+  font-family: "Tonks Article";
+  src: url("/assets/font/vivo-sans-body.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: fallback;
+}
+
+:where(html:not([data-reading]) #post-container .markdown-content)
+  :where(p, li, dd, td):not(:where(
+    .article-chat *, .article-poll *, .article-figure *, .article-audio *,
+    .article-post-card *, .no-styling *, .article-table-card *, .expressive-code *,
+    .article-serif *, .article-serif-center *, .article-serif-right *, [data-footnotes] *
+  )) {
+  font-family: "Tonks Article", var(--article-system-font);
+}
+
+/* Keep embedded cards, controls and bold emphasis in their original family. */
+:where(html:not([data-reading]) #post-container .markdown-content)
+  :where(p, li, dd, td) :where(
+    .no-styling, .article-post-card, .article-chat, .article-table-card, .article-figure,
+    .article-audio, button, strong, b, a, em, i
+  ) {
+  font-family: var(--article-system-font);
+}

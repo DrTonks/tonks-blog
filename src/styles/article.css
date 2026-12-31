@@ -1,8 +1,31 @@
-#post-container { font-family: system-ui, "PingFang SC", "Microsoft YaHei", sans-serif; }
+#post-container {
+  --article-system-font: system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-family: var(--article-system-font);
+}
 #post-container .custom-md { max-width: 760px !important; margin-inline: auto; font-size: 19.2px; line-height: 1.75; overflow-wrap: anywhere; font-family: inherit; }
 #post-container .custom-md p { margin-block: 1.25em; }
 #post-container .custom-md li > p { margin-block: .5em; }
 #post-container .custom-md pre { overflow-wrap: normal; }
+
+/* Dark gold on article pages and in the standalone editor preview. */
+:root.dark[data-accent-dark="gold"] #post-container,
+:root.dark[data-yellow="true"] {
+  --card-bg: #181c23;
+  --card-bg-transparent: rgb(24 28 35 / 82%);
+  --article-heading-color: #f0f2f5;
+}
+:root.dark:is([data-accent-dark="gold"], [data-yellow="true"]) #post-container .custom-md {
+  --tw-prose-body: #d8dce2;
+  --tw-prose-headings: var(--article-heading-color);
+  --primary: #e3c76b;
+  --text-accent: var(--primary);
+  color: var(--tw-prose-body);
+}
+:root.dark[data-accent-dark="gold"] #post-container .article-heading [data-pagefind-meta="title"],
+:root.dark[data-yellow="true"] .preview-title {
+  color: var(--article-heading-color);
+}
+
 @media (max-width: 767px) {
   #post-container { padding-inline: 20px; }
   #post-container .custom-md { font-size: 17px; line-height: 1.9; }
