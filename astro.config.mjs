@@ -41,6 +41,12 @@ import { remarkExcerpt } from "./src/plugins/remark-excerpt.js";
 import { remarkMermaid } from "./src/plugins/remark-mermaid.js";
 import { remarkReadingTime } from "./src/plugins/remark-reading-time.mjs";
 
+// Don't turn an author's link, footnote or control into a nested link.
+function canLinkHeading(node) {
+	return !["a", "button", "input", "select", "textarea", "audio", "video"].includes(node.tagName)
+		&& node.properties?.tabIndex == null && (node.children ?? []).every(canLinkHeading);
+}
+
 function getLocalEnvValue(name) {
 	const processValue = process.env[name]?.trim();
 	if (processValue) return processValue;
@@ -290,23 +296,10 @@ export default defineConfig({
 			[
 				rehypeAutolinkHeadings,
 				{
-					behavior: "append",
+					behavior: "wrap",
+					test: canLinkHeading,
 					properties: {
 						className: ["anchor"],
-					},
-					content: {
-						type: "element",
-						tagName: "span",
-						properties: {
-							className: ["anchor-icon"],
-							"data-pagefind-ignore": true,
-						},
-						children: [
-							{
-								type: "text",
-								value: "#",
-							},
-						],
 					},
 				},
 			],

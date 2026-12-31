@@ -18,15 +18,6 @@ for (const heading of headings) {
 const className = Astro.props.class;
 const tocId = Astro.props.id ?? "toc";
 
-const removeTailingHash = (text: string) => {
-	let lastIndexOfHash = text.lastIndexOf("#");
-	if (lastIndexOfHash !== text.length - 1) {
-		return text;
-	}
-
-	return text.substring(0, lastIndexOfHash);
-};
-
 const maxLevel = siteConfig.toc.depth;
 ---
 <table-of-contents class:list={[className, "group", "toc-list", "table-of-contents"]} id={tocId}>
@@ -34,7 +25,7 @@ const maxLevel = siteConfig.toc.depth;
         {headings.filter(heading => heading.depth < minDepth + maxLevel).map(heading => (
             <a href={`#${heading.slug}`} class="block py-1 text-sm hover:text-[var(--primary)]"
                 style={{paddingInlineStart: `${heading.depth - minDepth}rem`}}>
-                {removeTailingHash(heading.text)}
+                {heading.text}
             </a>
         ))}
     </noscript>
@@ -367,7 +358,7 @@ class TableOfContents extends HTMLElement {
 			.map(h => ({
 				depth: parseInt(h.tagName.substring(1)),
 				slug: h.id,
-				text: (h.textContent || '').replace(/#+\s*$/, '')
+				text: (h.textContent || '').trim()
 			}))
 			: [];
         // 如果没有标题，延迟重试最多3次

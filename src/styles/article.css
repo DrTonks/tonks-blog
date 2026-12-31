@@ -2,7 +2,6 @@
 #post-container .custom-md { max-width: 760px !important; margin-inline: auto; font-size: 19.2px; line-height: 1.75; overflow-wrap: anywhere; font-family: inherit; }
 #post-container .custom-md p { margin-block: 1.25em; }
 #post-container .custom-md li > p { margin-block: .5em; }
-#post-container .custom-md h2 { margin-top: 2.2em; letter-spacing: -.025em; }
 #post-container .custom-md pre { overflow-wrap: normal; }
 @media (max-width: 767px) {
   #post-container { padding-inline: 20px; }
@@ -99,22 +98,83 @@ div.article-spoiler > .spoiler-content { display: block; }
 #post-container .article-heading [data-pagefind-meta="title"]::before { display: none; }
 .custom-md.has-footnote-previews section[data-footnotes] { display: none; }
 
-/* Heading marks sit in the existing gutter without changing text alignment. */
+/* Chapter ornament stays out of the heading text, outline and link target. */
 #post-container .custom-md :is(h1, h2) {
   position: relative;
-  padding-inline-start: 0;
+  text-wrap: balance;
 }
-#post-container .custom-md :is(h1, h2)::before {
+#post-container .custom-md h1 {
+  margin-block: 2em .7em;
+  padding-bottom: 26px;
+  text-align: center;
+  font: 700 1.75em/1.36 "Songti SC", STSong, SimSun, "Noto Serif CJK SC", serif;
+  letter-spacing: .015em;
+}
+#post-container .custom-md h1::before,
+#post-container .custom-md h1::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  margin-inline: auto;
+  pointer-events: none;
+}
+#post-container .custom-md h1::before {
+  bottom: 6.5px;
+  width: min(148px, 80%);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--primary) 42%, transparent 42% 58%, var(--primary) 58%, transparent);
+}
+#post-container .custom-md h1::after {
+  bottom: 0;
+  width: 14px;
+  height: 14px;
+  background: var(--primary);
+  clip-path: polygon(50% 0, 64% 35%, 100% 50%, 64% 65%, 50% 100%, 36% 65%, 0 50%, 36% 35%);
+}
+
+#post-container .custom-md h2:not(.sr-only) {
+  margin-block: 1.85em .75em;
+  font-size: 1.4em;
+  line-height: 1.42;
+  letter-spacing: -.025em;
+}
+#post-container .custom-md h2:not(.sr-only)::before {
   content: "";
   position: absolute;
   inset-inline-start: -14px;
-  top: .2em;
-  width: 4px;
-  height: 1em;
-  border-radius: 1px;
+  top: calc(.71em - 3px);
+  width: 6px;
+  height: 6px;
   background: var(--primary);
+  transform: rotate(45deg);
 }
-#post-container .custom-md h1::before { width: 5px; }
+#post-container .custom-md > :is(h1, h2):first-child,
+#post-container .custom-md > section:first-child > :is(h1, h2):first-child {
+  margin-top: 0;
+}
+#post-container .custom-md h3 { font-size: 1.16em; }
+@media (max-width: 767px) {
+  #post-container .custom-md h1 { font-size: 1.65em; }
+}
+
+/* Paint the inline link so the stroke stops at the last glyph on each line. */
+#post-container .custom-md h2 > a.anchor { --stroke-height: .32em; }
+#post-container .custom-md a.anchor {
+  --marker: color-mix(in srgb, var(--primary) 26%, transparent);
+  background: linear-gradient(var(--marker) 0 0) left 92% / 0% var(--stroke-height, .22em) no-repeat;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  transition: background-size 240ms ease-out;
+}
+@media (hover: hover) {
+  #post-container .custom-md a.anchor:hover { background-size: 100% var(--stroke-height, .22em); }
+}
+#post-container .custom-md a.anchor:is(:focus-visible, :active) {
+  background-size: 100% var(--stroke-height, .22em);
+}
+@media (prefers-reduced-motion: reduce) {
+  #post-container .custom-md a.anchor { transition: none; }
+}
 
 /* Optional writing blocks share theme colors and keep native disclosure behavior. */
 .custom-md details.article-fold {
