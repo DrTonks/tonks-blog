@@ -7,7 +7,7 @@ tags:
   - 创作表达
 category: 有感而发
 draft: false
-pinned: true
+pinned: false
 image: ./cover.png
 showCoverInContent: false
 ---

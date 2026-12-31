@@ -33,7 +33,17 @@ if (references.length) {
       if (!loader) throw new Error(`Post reference cover not found: ${imagePath}`);
       cover = (await getImage({ src: (await loader()).default, width: 320, format: "webp" })).src;
     }
-    ref.replaceWith(`<a class="article-post-card no-styling" href="${escape(getPostUrlBySlug(post.slug))}">${cover ? `<img src="${escape(cover)}" alt="" width="160" height="110" loading="lazy" decoding="async">` : '<span class="post-card-placeholder" aria-hidden="true">↗</span>'}<span class="post-card-copy"><span class="post-card-label">站内延伸阅读</span><strong>${escape(post.data.title)}</strong><span class="post-card-description">${escape(post.data.description || "阅读这篇文章")}</span></span><span aria-hidden="true" class="post-card-arrow">↗</span></a>`);
+    const thumbnail = cover
+      ? `<img src="${escape(cover)}" alt="" width="128" height="96" loading="lazy" decoding="async">`
+      : '<span class="post-card-placeholder" aria-hidden="true">↗</span>';
+    ref.replaceWith(`<a class="article-post-card no-styling" href="${escape(getPostUrlBySlug(post.slug))}">
+      ${thumbnail}
+      <span class="post-card-copy">
+        <strong>${escape(post.data.title)}</strong>
+        <span class="post-card-description">${escape(post.data.description || "阅读这篇文章")}</span>
+      </span>
+      <span aria-hidden="true" class="post-card-arrow">↗</span>
+    </a>`);
   }
 }
 const commentMap = Astro.props.commentSlug ? annotateCommentBlocks(rendered, Astro.props.commentSlug) : null;
