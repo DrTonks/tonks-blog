@@ -235,6 +235,9 @@ export const timelineData: TimelineItem[] = [
 		"location": "四川 成都",
 		"organization": "电子科技大学信息与软件工程学院",
 		"color": "#bf963f",
+		"achievements": [
+			"二等奖学金"
+		],
 		"image": [
 			"/images/projects/jxj.jpg"
 		]
@@ -394,6 +397,9 @@ export const timelineData: TimelineItem[] = [
 		"location": "四川 成都",
 		"organization": "电子科技大学信息与软件工程学院",
 		"color": "#bf963f",
+		"achievements": [
+			"一等奖学金"
+		],
 		"image": [
 			"/images/projects/jxj2.png"
 		]
@@ -409,6 +415,9 @@ export const timelineData: TimelineItem[] = [
 		"location": "四川 成都",
 		"organization": "电子科技大学信息与软件工程学院",
 		"color": "#F59E0B",
+		"achievements": [
+			"校级二等奖"
+		],
 		"image": [
 			"/images/projects/aisuyang.jpg",
 			"/images/projects/aisuyang2.png"
